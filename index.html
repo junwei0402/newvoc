@@ -2120,9 +2120,47 @@
     }
 
     async function bootstrapFromCloud() {
+let loadingHideTimer = null;
+
+    function showLoadingOverlay(title, desc) {
+      clearTimeout(loadingHideTimer);
+      const overlay = document.getElementById('loading-overlay');
+      if (!overlay) return;
+      document.getElementById('loading-title').textContent = title || '正在連線雲端題庫';
+      document.getElementById('loading-desc').textContent = desc || '同步單字資料與最新排行榜，請稍候...';
+      document.getElementById('loading-spinner').classList.remove('hidden');
+      document.getElementById('loading-actions').classList.add('hidden');
+      overlay.classList.remove('hidden', 'fade-out');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function showLoadingError(message, allowOffline) {
+      const overlay = document.getElementById('loading-overlay');
+      if (!overlay) return;
+      document.getElementById('loading-spinner').classList.add('hidden');
+      document.getElementById('loading-title').textContent = '雲端題庫連線失敗';
+      document.getElementById('loading-desc').textContent = message;
+      document.getElementById('loading-actions').classList.remove('hidden');
+      document.getElementById('loading-offline-btn').classList.toggle('hidden', !allowOffline);
+    }
+
+    function hideLoadingOverlay() {
+      const overlay = document.getElementById('loading-overlay');
+      if (!overlay) return;
+      overlay.classList.add('fade-out');
+      document.body.style.overflow = '';
+      clearTimeout(loadingHideTimer);
+      loadingHideTimer = setTimeout(() => {
+        overlay.classList.add('hidden');
+      }, 220);
+    }
+
+    async function bootstrapFromCloud() {
+      showLoadingOverlay('正在連線雲端題庫', '同步單字資料與最新排行榜，請稍候...');
+
       if (!GAS_URL || GAS_URL.includes('請貼上你的')) {
         document.getElementById('vocab-status').textContent = '請先設定 GAS_URL';
-        showToast('請先在 index.html 填入 Google Apps Script 部署網址', 'warn');
+        showLoadingError('尚未填入 Google Apps Script 部署網址，請先檢查 index.html。', false);
         return;
       }
 
@@ -2146,7 +2184,6 @@
           localStorage.setItem(STORAGE_KEYS.VOCAB, JSON.stringify(state.vocab));
         } catch (_) {}
 
-        // 若有自動登入驗證成功則更新帳號資料；若 token 過期則清除
         if (data.user) {
           applyLoggedInSession(data.user, state.token, data.records || [], data.wrongWords || []);
         } else if (state.token) {
@@ -2156,11 +2193,13 @@
         renderNotice();
         updateVocabCountsUI(false);
         renderAllDataViews();
+        hideLoadingOverlay();
       } catch (err) {
         const hasCache = getTotalVocabCount() > 0;
         document.getElementById('vocab-status').textContent = hasCache ? '離線快取模式' : '題庫連線失敗';
-        showToast('雲端同步失敗：' + err.message, 'error');
+        showLoadingError('無法取得最新題庫（' + err.message + '），請檢查網路後重試。', hasCache);
       }
+    
     }
 
     async function postGAS(payload) {
