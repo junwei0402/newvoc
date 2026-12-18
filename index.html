@@ -2199,7 +2199,6 @@ let loadingHideTimer = null;
         document.getElementById('vocab-status').textContent = hasCache ? '離線快取模式' : '題庫連線失敗';
         showLoadingError('無法取得最新題庫（' + err.message + '），請檢查網路後重試。', hasCache);
       }
-    
     }
 
     async function postGAS(payload) {
