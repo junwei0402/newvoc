@@ -1,0 +1,3620 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>學測英文單字簿 · GSAT Vocab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================
+       1. 日系紙感色彩系統（淺色和紙 / 深色墨紙）
+       ========================================= */
+    :root {
+      --bg-paper: #f5f2ea;
+      --bg-surface: #fffdf8;
+      --bg-subtle: #eee9dd;
+      --bg-hover: #ebe5d6;
+
+      --ink-primary: #24221e;
+      --ink-secondary: #5c574e;
+      --ink-muted: #8a8377;
+
+      --border-hair: #ded8ca;
+      --border-strong: #c4bba8;
+
+      --accent: #2e5e54;        /* 深抹茶綠：主互動色 */
+      --accent-hover: #234941;
+      --accent-soft: #e4efec;
+      --accent-ink: #1f473f;
+
+      --correct: #2b6e4e;       /* 墨綠：正解 */
+      --correct-bg: #e7f3ec;
+      --wrong: #b83a31;         /* 批改朱紅：錯誤 */
+      --wrong-bg: #fae9e7;
+
+      --highlight: #f5e6a3;     /* 螢光筆淡黃：冠軍/重點 */
+      --highlight-ink: #5a460b;
+      --silver-bg: #e8e6e0;
+      --bronze-bg: #efe0d1;
+
+      --shadow-card: 0 1px 2px rgba(36, 34, 30, 0.05);
+      --shadow-tactile: 0 2px 0 rgba(36, 34, 30, 0.12);
+      --shadow-modal: 0 16px 40px rgba(24, 22, 18, 0.18);
+
+      --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+    }
+
+    body.dark-mode {
+      --bg-paper: #171614;
+      --bg-surface: #201f1c;
+      --bg-subtle: #292723;
+      --bg-hover: #322f2a;
+
+      --ink-primary: #ece7dc;
+      --ink-secondary: #b5afa2;
+      --ink-muted: #7f796e;
+
+      --border-hair: #33302a;
+      --border-strong: #4a453d;
+
+      --accent: #5ba392;
+      --accent-hover: #70b6a5;
+      --accent-soft: rgba(91, 163, 146, 0.16);
+      --accent-ink: #8fd1c2;
+
+      --correct: #57b585;
+      --correct-bg: rgba(87, 181, 133, 0.15);
+      --wrong: #e06b62;
+      --wrong-bg: rgba(224, 107, 98, 0.16);
+
+      --highlight: rgba(236, 206, 104, 0.22);
+      --highlight-ink: #f3dc88;
+      --silver-bg: rgba(190, 188, 180, 0.15);
+      --bronze-bg: rgba(209, 154, 102, 0.18);
+
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-tactile: 0 2px 0 rgba(0, 0, 0, 0.45);
+      --shadow-modal: 0 20px 48px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* 極淡紙紋點狀質感 */
+    body {
+      background-image: radial-gradient(rgba(120, 110, 90, 0.06) 1px, transparent 0);
+      background-size: 20px 20px;
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .hidden { display: none !important; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .serif { font-family: var(--font-serif); }
+
+    svg.icon {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* =========================================
+       2. 頂部導覽列（寬版自適應）
+       ========================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hair);
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-primary);
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    .nav-btn {
+      position: relative;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      border-color: rgba(46, 94, 84, 0.25);
+      font-weight: 700;
+    }
+
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: var(--wrong-bg);
+      color: var(--wrong);
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hair);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .icon-btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .user-chip {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hair);
+      background: var(--bg-subtle);
+      font-size: 13.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .user-chip:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-hover);
+    }
+    .user-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+    }
+    .user-chip.logged-in .user-dot {
+      background: var(--accent);
+    }
+
+    /* 手機底部簡易導覽（小螢幕自動接手） */
+    .mobile-nav {
+      display: none;
+    }
+
+    /* =========================================
+       3. 主容器與公告列
+       ========================================= */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 22px 20px 64px;
+    }
+
+    .notice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hair);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+    .notice-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .notice-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      flex-shrink: 0;
+    }
+
+    /* 通用紙面區塊 */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-hair);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    /* 按鈕微互動手感（低調立體壓感） */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-tactile);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s, border-color 0.15s;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent-hover);
+      color: #fffdf8;
+      box-shadow: 0 2px 0 var(--accent-hover);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: var(--wrong-bg);
+      border-color: var(--wrong);
+      color: var(--wrong);
+      box-shadow: none;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--ink-secondary);
+      padding: 6px 10px;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .btn-lg {
+      width: 100%;
+      padding: 13px 18px;
+      font-size: 15.5px;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 13px;
+    }
+
+    /* 表單輸入元件 */
+    .field {
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .input:focus {
+      border-color: var(--accent);
+      background: var(--bg-surface);
+    }
+
+    /* =========================================
+       4. Bento 格狀儀表板（首頁練習區）
+       ========================================= */
+    .bento-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .stat-card.clickable {
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .stat-card.clickable:hover {
+      border-color: var(--accent);
+      background: var(--bg-paper);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.2;
+    }
+    .stat-hint {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .bento-main {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* 題庫選擇卡 */
+    .step-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      margin: 18px 0 9px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-label:first-child { margin-top: 0; }
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .bank-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .bank-card {
+      text-align: left;
+      padding: 13px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-hair);
+      background: var(--bg-paper);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.08s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .bank-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+    .bank-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .bank-card-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .bank-card.active .bank-card-name {
+      color: var(--accent-ink);
+    }
+    .bank-card-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* 分冊膠囊選擇器 */
+    .vol-panel {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-paper);
+      border: 1px dashed var(--border-strong);
+    }
+    .vol-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .pill-btn {
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fffdf8;
+      font-weight: 600;
+    }
+    .pill-btn.pill-all.active {
+      background: var(--highlight);
+      border-color: #d6c166;
+      color: var(--highlight-ink);
+    }
+
+    /* 模式與題數分段按鈕 */
+    .segment-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .segment-btn {
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-hair);
+      background: var(--bg-paper);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .segment-btn:hover {
+      border-color: var(--border-strong);
+    }
+    .segment-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .segment-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      display: block;
+    }
+    .segment-btn.active .segment-title {
+      color: var(--accent-ink);
+    }
+    .segment-desc {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .rank-rule-note {
+      margin: 14px 0 16px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rank-rule-note.is-ranked {
+      background: var(--highlight);
+      color: var(--highlight-ink);
+    }
+
+    /* =========================================
+       5. 頒獎台與「頭上迷你氣泡」（限前三名）
+       ========================================= */
+    .podium-stage {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 10px;
+      align-items: end;
+      padding: 18px 4px 6px;
+      margin-bottom: 12px;
+    }
+
+    .podium-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 0;
+    }
+
+    /* 頭上迷你對話氣泡（僅限短句、防撐破） */
+    .podium-bubble {
+      position: relative;
+      max-width: 100%;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      color: var(--ink-primary);
+      font-size: 12px;
+      line-height: 1.35;
+      text-align: center;
+      word-break: break-word;
+      box-shadow: 0 2px 0 rgba(36, 34, 30, 0.08);
+      animation: bubblePop 0.28s ease-out;
+    }
+    .podium-slot.rank-1 .podium-bubble {
+      background: var(--highlight);
+      border-color: #d6c166;
+      color: var(--highlight-ink);
+      font-weight: 600;
+    }
+    .podium-bubble.empty {
+      border-style: dashed;
+      border-color: var(--border-hair);
+      color: var(--ink-muted);
+      background: transparent;
+      box-shadow: none;
+      font-size: 11px;
+    }
+    /* 氣泡下方小三角 */
+    .podium-bubble::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      transform: translateX(-50%) rotate(45deg);
+      width: 9px;
+      height: 9px;
+      background: inherit;
+      border-right: 1.5px solid var(--border-strong);
+      border-bottom: 1.5px solid var(--border-strong);
+    }
+    .podium-slot.rank-1 .podium-bubble::after {
+      border-right-color: #d6c166;
+      border-bottom-color: #d6c166;
+    }
+    .podium-bubble.empty::after {
+      display: none;
+    }
+
+    @keyframes bubblePop {
+      from { opacity: 0; transform: translateY(5px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* 頭像圓章 */
+    .podium-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink-primary);
+      margin-bottom: -14px;
+      z-index: 2;
+    }
+    .podium-slot.rank-1 .podium-avatar {
+      width: 46px;
+      height: 46px;
+      font-size: 17px;
+      border-color: #c9ae42;
+      background: var(--bg-surface);
+    }
+
+    /* 底座台階 */
+    .podium-base {
+      width: 100%;
+      border-radius: var(--radius-sm) var(--radius-sm) 4px 4px;
+      border: 1px solid var(--border-hair);
+      background: var(--bg-paper);
+      padding: 20px 8px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .podium-slot.rank-1 .podium-base {
+      min-height: 118px;
+      background: var(--highlight);
+      border-color: #d6c166;
+    }
+    .podium-slot.rank-2 .podium-base {
+      min-height: 98px;
+      background: var(--silver-bg);
+    }
+    .podium-slot.rank-3 .podium-base {
+      min-height: 86px;
+      background: var(--bronze-bg);
+    }
+
+    .podium-rank-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+    .podium-slot.rank-1 .podium-rank-num { color: var(--highlight-ink); }
+
+    .podium-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .podium-score {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--accent-ink);
+    }
+    .podium-time {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* 排行清單（第 4～10 名，不顯示宣言） */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .data-table th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 8px 10px;
+      border-bottom: 1.5px solid var(--border-hair);
+    }
+    .data-table td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border-hair);
+      vertical-align: middle;
+    }
+    .data-table tr.is-me td {
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .board-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    /* =========================================
+       6. 作答畫面（閱讀紙張焦點感）
+       ========================================= */
+    .quiz-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .quiz-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+    .quiz-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--bg-subtle);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.22s ease;
+    }
+
+    .question-sheet {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius-md);
+      padding: 26px 22px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .q-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .q-word-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .q-word {
+      margin: 0;
+      font-size: 36px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .q-word.is-sentence {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      line-height: 1.55;
+      text-align: left;
+      width: 100%;
+    }
+    .q-word.is-zh {
+      font-family: var(--font-sans);
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    /* 詞性標籤 (pos) */
+    .pos-badge {
+      display: inline-block;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 13px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hair);
+      color: var(--ink-secondary);
+      vertical-align: middle;
+    }
+
+    .speak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .speak-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-hair);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 15.5px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 0 rgba(36, 34, 30, 0.06);
+      transition: transform 0.08s, box-shadow 0.08s, border-color 0.12s, background 0.12s;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--bg-paper);
+    }
+    .opt-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .opt-btn:disabled {
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .opt-key {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-paper);
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .opt-text { flex: 1; }
+    .opt-mark {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .opt-btn.correct {
+      background: var(--correct-bg) !important;
+      border-color: var(--correct) !important;
+      color: var(--correct) !important;
+      font-weight: 700;
+    }
+    .opt-btn.correct .opt-key {
+      background: var(--correct);
+      border-color: var(--correct);
+      color: #fffdf8;
+    }
+    .opt-btn.wrong {
+      background: var(--wrong-bg) !important;
+      border-color: var(--wrong) !important;
+      color: var(--wrong) !important;
+      animation: shake 0.28s ease;
+    }
+    .opt-btn.wrong .opt-text {
+      text-decoration: line-through;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    /* 解析與下一題區（答題後平滑展開，避免截斷發音） */
+    .explain-box {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-paper);
+      border: 1px solid var(--border-hair);
+      border-left: 3px solid var(--accent);
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .explain-box.is-wrong {
+      border-left-color: var(--wrong);
+    }
+
+    .kbd-hint {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 5px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: var(--bg-surface);
+      margin: 0 2px;
+    }
+
+    /* =========================================
+       7. 結算頁、錯題本、學習紀錄、帳號頁
+       ========================================= */
+    .result-hero {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: center;
+      padding: 20px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+    }
+    .result-score-big {
+      font-family: var(--font-mono);
+      font-size: 46px;
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--accent);
+    }
+    .result-img {
+      max-width: 140px;
+      max-height: 140px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hair);
+      object-fit: contain;
+    }
+
+    .wrong-card {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hair);
+      border-left: 3px solid var(--wrong);
+      background: var(--bg-paper);
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .wrong-word-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .wrong-strike {
+      color: var(--wrong);
+      text-decoration: line-through;
+      margin-right: 10px;
+      font-size: 13.5px;
+    }
+    .wrong-right {
+      color: var(--correct);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .account-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .pref-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-hair);
+    }
+    .pref-row:last-child { border-bottom: none; }
+
+    /* 極簡開關 Toggle */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background: var(--border-strong);
+      border-radius: 99px;
+      transition: background 0.2s;
+    }
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #fffdf8;
+      transition: transform 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(18px); }
+
+    /* =========================================
+       8. 優雅彈窗（Modal）與 Toast 提示取代原生彈窗
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(20, 18, 15, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeOverlay 0.16s ease;
+    }
+    @keyframes fadeOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-modal);
+    }
+
+    .auth-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border-hair);
+      margin-bottom: 18px;
+    }
+    .auth-tab {
+      flex: 1;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 9px 4px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      color: var(--accent-ink);
+      border-bottom-color: var(--accent);
+    }
+
+    .form-error {
+      min-height: 18px;
+      font-size: 13px;
+      color: var(--wrong);
+      margin: -4px 0 12px;
+    }
+
+    .toast-container {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+      padding: 11px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      border-left: 3px solid var(--accent);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      animation: toastIn 0.2s ease-out;
+    }
+    .toast.toast-error { border-left-color: var(--wrong); }
+    .toast.toast-warn { border-left-color: #d6c166; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================
+       9. 響應式斷點（平板 / 手機）
+       ========================================= */
+    @media (max-width: 860px) {
+      .bento-stats { grid-template-columns: repeat(2, 1fr); }
+      .bento-main { grid-template-columns: 1fr; }
+      .account-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner { padding: 0 14px; }
+      .nav-tabs { display: none; }
+      .brand-sub { display: none; }
+      .container { padding: 16px 14px 86px; }
+      .bank-grid { grid-template-columns: 1fr; }
+      .result-hero { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+      .podium-stage { gap: 6px; }
+      .podium-bubble { font-size: 11px; padding: 5px 7px; }
+      .q-word { font-size: 30px; }
+
+      .mobile-nav {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 60;
+        background: var(--bg-surface);
+        border-top: 1px solid var(--border-hair);
+        padding: 6px 4px;
+      }
+      .mobile-nav-btn {
+        background: transparent;
+        border: none;
+        padding: 6px 2px;
+        font-size: 11px;
+        color: var(--ink-muted);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        cursor: pointer;
+      }
+      .mobile-nav-btn.active {
+        color: var(--accent-ink);
+        font-weight: 700;
+      }
+      .toast-container { bottom: 72px; right: 12px; left: 12px; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="switchView('home')">
+        <span class="brand-title">學測英文單字簿</span>
+        <span class="brand-sub">GSAT VOCAB</span>
+      </div>
+
+      <nav class="nav-tabs" aria-label="主導覽">
+        <button class="nav-btn active" data-view="home" onclick="switchView('home')">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          測驗練習
+        </button>
+        <button class="nav-btn" data-view="wrong" onclick="switchView('wrong')">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          錯題本
+          <span id="nav-wrong-badge" class="nav-badge hidden">0</span>
+        </button>
+        <button class="nav-btn" data-view="leaderboard" onclick="switchView('leaderboard')">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          排行榜
+        </button>
+        <button class="nav-btn" data-view="records" onclick="switchView('records')">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          學習紀錄
+        </button>
+        <button class="nav-btn" data-view="account" onclick="switchView('account')">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+          帳號設定
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="theme-toggle-btn" class="icon-btn" onclick="toggleTheme()" title="切換深色／淺色紙面" aria-label="切換深淺色">
+          <svg id="icon-moon" class="icon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg id="icon-sun" class="icon hidden" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+        <button id="user-chip" class="user-chip" onclick="onUserChipClick()">
+          <span class="user-dot"></span>
+          <span id="user-chip-text">登入 / 註冊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="container">
+    <!-- 試算表動態公告列 -->
+    <div id="notice-bar" class="notice-bar hidden">
+      <div class="notice-left">
+        <span class="notice-tag">NOTICE</span>
+        <span id="notice-text"></span>
+      </div>
+      <button class="btn-ghost btn-sm" onclick="dismissNotice()" aria-label="關閉公告">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- =====================================
+         VIEW 1：首頁 Bento 儀表板與題庫設定
+         ===================================== -->
+    <section id="view-home">
+      <!-- 個人統計 Bento 列 -->
+      <div class="bento-stats">
+        <div class="stat-card">
+          <div class="stat-label">
+            <span>累積刷題</span>
+            <svg class="icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+          <div id="stat-total-q" class="stat-value">0</div>
+          <div id="stat-total-runs" class="stat-hint">登入後同步雲端紀錄</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">
+            <span>最佳成績</span>
+            <svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <div id="stat-best-score" class="stat-value">—</div>
+          <div id="stat-avg-score" class="stat-hint">平均正確率 —</div>
+        </div>
+        <div class="stat-card clickable" onclick="switchView('wrong')">
+          <div class="stat-label">
+            <span>待複習錯題</span>
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </div>
+          <div id="stat-wrong-count" class="stat-value">0</div>
+          <div class="stat-hint">點擊前往雲端錯題本</div>
+        </div>
+        <div class="stat-card clickable" onclick="switchView('account')">
+          <div class="stat-label">
+            <span>頒獎台宣言</span>
+            <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div id="stat-motto-preview" style="font-size:14px; font-weight:600; color:var(--ink-primary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">尚未設定</div>
+          <div id="stat-motto-hint" class="stat-hint">前三名會顯示於頭頂氣泡</div>
+        </div>
+      </div>
+
+      <!-- 主功能 Bento 雙欄 -->
+      <div class="bento-main">
+        <!-- 左欄：題庫與出題設定 -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">開始新測驗</h2>
+            <span id="vocab-status" class="panel-sub mono">載入題庫中...</span>
+          </div>
+
+          <div class="step-label"><span class="step-num">01</span>選擇題庫</div>
+          <div class="bank-grid">
+            <button class="bank-card active" data-bank="gsat" onclick="selectBank('gsat')">
+              <span class="bank-card-name">學測單字複習</span>
+              <span id="count-gsat" class="bank-card-meta">讀取中...</span>
+            </button>
+            <button class="bank-card" data-bank="textbook" onclick="selectBank('textbook')">
+              <span class="bank-card-name">課本單字複習</span>
+              <span id="count-textbook" class="bank-card-meta">第一～五冊</span>
+            </button>
+            <button class="bank-card" data-bank="confusable" onclick="selectBank('confusable')">
+              <span class="bank-card-name">相近字詞辨析</span>
+              <span id="count-confusable" class="bank-card-meta">句意填空</span>
+            </button>
+          </div>
+
+          <!-- 課本分冊勾選區（選課本題庫才顯示） -->
+          <div id="textbook-vol-panel" class="vol-panel hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; color:var(--ink-secondary);">
+              <span>選擇課本冊數（全選五冊並做滿 50 題可進榜）</span>
+              <span id="vol-selected-count" class="mono">0 題</span>
+            </div>
+            <div class="vol-pills">
+              <button class="pill-btn active" data-vol="1" onclick="toggleVol('1')">第一冊</button>
+              <button class="pill-btn active" data-vol="2" onclick="toggleVol('2')">第二冊</button>
+              <button class="pill-btn active" data-vol="3" onclick="toggleVol('3')">第三冊</button>
+              <button class="pill-btn active" data-vol="4" onclick="toggleVol('4')">第四冊</button>
+              <button class="pill-btn active" data-vol="5" onclick="toggleVol('5')">第五冊</button>
+              <button id="pill-vol-all" class="pill-btn pill-all active" onclick="toggleAllVols()">全選五冊</button>
+            </div>
+          </div>
+
+          <!-- 測驗方向（相近字詞辨析時自動隱藏） -->
+          <div id="mode-section">
+            <div class="step-label"><span class="step-num">02</span>選擇題型</div>
+            <div class="segment-row">
+              <button class="segment-btn active" data-mode="en2zh" onclick="selectMode('en2zh')">
+                <span class="segment-title">看英文 選中文</span>
+                <span class="segment-desc">出題自動朗讀英文，訓練閱讀反應</span>
+              </button>
+              <button class="segment-btn" data-mode="zh2en" onclick="selectMode('zh2en')">
+                <span class="segment-title">看中文 選英文</span>
+                <span class="segment-desc">作答後朗讀正解，強化拼字辨識</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="step-label"><span class="step-num">03</span>作答題數</div>
+          <div class="segment-row">
+            <button class="segment-btn active" data-size="rank" onclick="selectSize('rank')">
+              <span id="size-rank-title" class="segment-title">正式衝榜（50 題）</span>
+              <span class="segment-desc">登入後自動列入該模式排行榜</span>
+            </button>
+            <button class="segment-btn" data-size="quick" onclick="selectSize('quick')">
+              <span id="size-quick-title" class="segment-title">快速刷題（20 題）</span>
+              <span class="segment-desc">留存個人紀錄與錯題，不列入榜單</span>
+            </button>
+          </div>
+
+          <div id="rank-rule-note" class="rank-rule-note is-ranked">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <span id="rank-rule-text">目前設定符合正式排行榜資格。</span>
+          </div>
+
+          <button id="start-quiz-btn" class="btn btn-primary btn-lg" onclick="startQuiz()" disabled>
+            <svg class="icon" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            <span id="start-btn-text">題庫載入中...</span>
+          </button>
+        </div>
+
+        <!-- 右欄：當前模式即時頒獎台預覽（前三名＋頭上迷你氣泡） -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 id="home-podium-title" class="panel-title">即時頒獎台</h2>
+              <div id="home-podium-sub" class="panel-sub">學測單字 · 看英選中</div>
+            </div>
+            <button class="btn-ghost btn-sm" onclick="switchView('leaderboard')">完整榜單</button>
+          </div>
+
+          <div id="home-podium-container"></div>
+
+          <div id="home-my-rank-strip" class="rank-rule-note hidden" style="margin:8px 0 0; justify-content:space-between;">
+            <span id="home-my-rank-label">你的最佳名次</span>
+            <span id="home-my-rank-val" class="mono" style="font-weight:600;">—</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         VIEW 2：作答畫面
+         ===================================== -->
+    <section id="view-quiz" class="quiz-wrap hidden">
+      <div class="panel">
+        <div class="quiz-meta-bar">
+          <span id="quiz-tag" class="mono" style="font-weight:600;">GSAT · EN-ZH</span>
+          <div class="quiz-meta-right">
+            <span id="quiz-progress" class="mono">01 / 50</span>
+            <span id="quiz-timer" class="mono">00:00</span>
+            <span id="quiz-live-score" class="mono" style="color:var(--accent-ink); font-weight:600;">0 分</span>
+            <button class="btn-ghost btn-sm" onclick="confirmQuitQuiz()">離開</button>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div id="quiz-progress-fill" class="progress-fill"></div>
+        </div>
+
+        <div class="question-sheet">
+          <div id="question-eyebrow" class="q-eyebrow">Q01</div>
+          <div class="q-word-row">
+            <h1 id="question-word" class="q-word serif">Word</h1>
+            <span id="question-pos" class="pos-badge hidden"></span>
+          </div>
+          <div style="margin-top:12px;">
+            <button id="speak-btn" class="speak-pill" onclick="speakCurrentWord()">
+              <svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <span>朗讀發音</span>
+              <span class="mono" style="opacity:0.65;">R</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="options-container" class="options-list"></div>
+
+        <!-- 答題解析與下一題控制（答錯或辨析題可停留看解析，不截斷發音） -->
+        <div id="quiz-explain-box" class="explain-box hidden">
+          <div id="quiz-explain-text" style="flex:1; min-width:200px;"></div>
+          <button id="next-q-btn" class="btn btn-primary btn-sm" onclick="advanceQuestion()">下一題</button>
+        </div>
+
+        <div class="kbd-hint">
+          鍵盤快捷：<span class="kbd">1</span>–<span class="kbd">4</span> 選答案 · <span class="kbd">R</span> 重聽發音 · <span class="kbd">Enter</span> 下一題
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         VIEW 3：測驗結算頁
+         ===================================== -->
+    <section id="view-result" class="quiz-wrap hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 id="res-title" class="panel-title">答完收工</h2>
+            <div id="res-subtitle" class="panel-sub">學測單字複習 · 看英選中</div>
+          </div>
+          <span id="res-upload-status" class="panel-sub mono">正在寫入雲端...</span>
+        </div>
+
+        <div class="result-hero">
+          <div>
+            <div style="font-size:12.5px; color:var(--ink-muted); margin-bottom:4px;">本次得分</div>
+            <div>
+              <span id="res-score" class="result-score-big">0</span>
+              <span class="mono" style="font-size:16px; color:var(--ink-muted);">/ 100</span>
+            </div>
+            <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:14px; font-size:13.5px; color:var(--ink-secondary);">
+              <span>答對 <strong id="res-correct" class="mono">0 / 50</strong></span>
+              <span>耗時 <strong id="res-time" class="mono">0 秒</strong></span>
+              <span id="res-rank-badge" class="mono" style="color:var(--accent-ink); font-weight:600;"></span>
+            </div>
+          </div>
+          <img id="res-grade-img" class="result-img hidden" src="" alt="結算評語圖">
+        </div>
+
+        <div id="res-cheat-warning" class="notice-bar hidden" style="border-left-color:var(--wrong);">
+          <span id="res-cheat-text"></span>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+          <button class="btn btn-primary" onclick="retrySameQuiz()">再刷一次</button>
+          <button class="btn" onclick="switchView('leaderboard')">查看排行榜</button>
+          <button class="btn" onclick="switchView('home')">返回題庫選擇</button>
+        </div>
+
+        <div>
+          <div class="panel-header" style="margin-bottom:12px;">
+            <h3 id="res-wrong-title" class="panel-title">本次錯題訂正</h3>
+            <span class="panel-sub">錯題已同步至雲端錯題本</span>
+          </div>
+          <div id="res-wrong-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         VIEW 4：雲端個人錯題本
+         ===================================== -->
+    <section id="view-wrong" class="hidden">
+      <div class="panel">
+        <div class="panel-header" style="flex-wrap:wrap;">
+          <div>
+            <h2 class="panel-title">雲端個人錯題本</h2>
+            <div class="panel-sub">在錯題本測驗中連續答對 2 次，單字會自動移出清單</div>
+          </div>
+          <button id="start-wrong-quiz-btn" class="btn btn-primary btn-sm" onclick="startWrongWordsQuiz()">
+            <svg class="icon" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            只考我的錯題
+          </button>
+        </div>
+
+        <div class="board-tabs">
+          <button class="pill-btn active" data-wfilter="all" onclick="setWrongFilter('all')">全部</button>
+          <button class="pill-btn" data-wfilter="gsat" onclick="setWrongFilter('gsat')">學測單字</button>
+          <button class="pill-btn" data-wfilter="textbook" onclick="setWrongFilter('textbook')">課本單字</button>
+          <button class="pill-btn" data-wfilter="confusable" onclick="setWrongFilter('confusable')">相近字詞</button>
+        </div>
+
+        <div id="wrong-book-list"></div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         VIEW 5：完整排行榜（前三名頒獎台＋4–10名）
+         ===================================== -->
+    <section id="view-leaderboard" class="hidden">
+      <div class="panel">
+        <div class="panel-header" style="flex-wrap:wrap;">
+          <div>
+            <h2 class="panel-title">各模式排行榜</h2>
+            <div class="panel-sub">每人僅保留個人最高分（同分比短時間），僅前三名顯示頭頂宣言</div>
+          </div>
+          <button class="btn btn-sm" onclick="refreshLeaderboards()">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            重新整理
+          </button>
+        </div>
+
+        <div class="board-tabs">
+          <button class="pill-btn active" data-bkey="gsat_en2zh" onclick="selectLeaderboardTab('gsat_en2zh')">學測 · 英選中</button>
+          <button class="pill-btn" data-bkey="gsat_zh2en" onclick="selectLeaderboardTab('gsat_zh2en')">學測 · 中選英</button>
+          <button class="pill-btn" data-bkey="textbook_en2zh" onclick="selectLeaderboardTab('textbook_en2zh')">課本 · 英選中</button>
+          <button class="pill-btn" data-bkey="textbook_zh2en" onclick="selectLeaderboardTab('textbook_zh2en')">課本 · 中選英</button>
+          <button class="pill-btn" data-bkey="confusable" onclick="selectLeaderboardTab('confusable')">相近字詞辨析</button>
+        </div>
+
+        <!-- 前三名頒獎台 -->
+        <div id="full-podium-container"></div>
+
+        <!-- 第 4～10 名清單（無宣言） -->
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:64px;">名次</th>
+              <th>玩家</th>
+              <th style="width:90px;">最高分</th>
+              <th style="width:100px;">作答耗時</th>
+            </tr>
+          </thead>
+          <tbody id="full-leaderboard-body"></tbody>
+        </table>
+
+        <div id="full-my-rank-footer" class="rank-rule-note hidden" style="margin:14px 0 0; justify-content:space-between;">
+          <span id="full-my-rank-text"></span>
+          <span id="full-my-rank-score" class="mono" style="font-weight:600;"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         VIEW 6：個人學習紀錄頁
+         ===================================== -->
+    <section id="view-records" class="hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">個人學習紀錄</h2>
+            <div class="panel-sub">完整保留每一次作答成績，包含快速刷題與分冊練習</div>
+          </div>
+        </div>
+
+        <div id="records-summary-grid" class="bento-stats" style="margin-bottom:18px;"></div>
+
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>日期時間</th>
+                <th>題庫與模式</th>
+                <th>範圍</th>
+                <th>分數</th>
+                <th>耗時</th>
+                <th>性質</th>
+              </tr>
+            </thead>
+            <tbody id="records-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         VIEW 7：帳號與雲端偏好設定頁
+         ===================================== -->
+    <section id="view-account" class="hidden">
+      <div id="account-guest-panel" class="panel" style="text-align:center; padding:40px 20px;">
+        <h2 style="margin-top:0; font-size:18px;">尚未登入帳號</h2>
+        <p style="color:var(--ink-secondary); font-size:14px; max-width:420px; margin:0 auto 20px;">
+          登入後可自動同步個人學習紀錄、雲端錯題本、深淺色與發音偏好，並擁有防冒名上榜與前三名頒獎台宣言資格。
+        </p>
+        <button class="btn btn-primary" onclick="openAuthModal('login')">前往登入 / 註冊</button>
+      </div>
+
+      <div id="account-member-panel" class="account-grid hidden">
+        <!-- 左卡：帳號與頒獎台宣言 -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">個人檔案與頒獎台宣言</h2>
+            <button class="btn btn-sm btn-danger" onclick="logout()">登出</button>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; padding:10px 12px; background:var(--bg-paper); border:1px solid var(--border-hair); border-radius:var(--radius-sm); margin-bottom:16px;">
+            <div>
+              <div style="font-size:12px; color:var(--ink-muted);">顯示暱稱</div>
+              <div id="acc-nickname" style="font-size:16px; font-weight:700;">—</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:12px; color:var(--ink-muted);">登入帳號</div>
+              <div id="acc-username" class="mono" style="font-size:14px; color:var(--ink-secondary);">—</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="acc-motto-input">我的頒獎台宣言（限 15 字，登頂前三名即顯示於頭頂氣泡）</label>
+            <input id="acc-motto-input" class="input" type="text" maxlength="15" placeholder="留一句簡短帥氣的話..." oninput="updateCharCount('acc-motto-input', 'acc-motto-count', 15)">
+            <div style="display:flex; justify-content:space-between; margin-top:6px; font-size:12px; color:var(--ink-muted);">
+              <span id="acc-motto-status">每日限修改一次</span>
+              <span id="acc-motto-count" class="mono">0 / 15</span>
+            </div>
+          </div>
+          <button id="acc-motto-save-btn" class="btn btn-primary" onclick="saveMottoFromAccount()">儲存宣言</button>
+        </div>
+
+        <!-- 右卡：雲端偏好設定 -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">偏好設定（雲端同步）</h2>
+            <span id="pref-sync-status" class="panel-sub">已同步</span>
+          </div>
+
+          <div class="pref-row">
+            <div>
+              <div style="font-weight:600; font-size:14px;">深色墨紙模式</div>
+              <div style="font-size:12.5px; color:var(--ink-muted);">夜間刷題降低螢幕刺眼感</div>
+            </div>
+            <label class="switch">
+              <input id="pref-dark" type="checkbox" onchange="onPrefChanged()">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="pref-row">
+            <div>
+              <div style="font-weight:600; font-size:14px;">出題自動朗讀英文</div>
+              <div style="font-size:12.5px; color:var(--ink-muted);">看英選中出題自動唸出單字</div>
+            </div>
+            <label class="switch">
+              <input id="pref-autospeak" type="checkbox" checked onchange="onPrefChanged()">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="pref-row">
+            <div>
+              <div style="font-weight:600; font-size:14px;">英文朗讀語速</div>
+              <div style="font-size:12.5px; color:var(--ink-muted);">可依聽力習慣微調快慢</div>
+            </div>
+            <select id="pref-rate" class="input" style="width:auto; padding:6px 10px;" onchange="onPrefChanged()">
+              <option value="0.8">慢速 (0.8x)</option>
+              <option value="0.95" selected>標準 (0.95x)</option>
+              <option value="1.1">偏快 (1.1x)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 手機版底部導覽列 -->
+  <nav class="mobile-nav" aria-label="手機導覽">
+    <button class="mobile-nav-btn active" data-view="home" onclick="switchView('home')">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      <span>練習</span>
+    </button>
+    <button class="mobile-nav-btn" data-view="wrong" onclick="switchView('wrong')">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>錯題</span>
+    </button>
+    <button class="mobile-nav-btn" data-view="leaderboard" onclick="switchView('leaderboard')">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/><path d="M4 22h16"/></svg>
+      <span>排行</span>
+    </button>
+    <button class="mobile-nav-btn" data-view="records" onclick="switchView('records')">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      <span>紀錄</span>
+    </button>
+    <button class="mobile-nav-btn" data-view="account" onclick="switchView('account')">
+      <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+      <span>帳號</span>
+    </button>
+  </nav>
+
+  <!-- =====================================
+       MODAL 1：登入 / 註冊彈窗
+       ===================================== -->
+  <div id="auth-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeAuthModal()">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:17px;">帳號通行證</h3>
+        <button class="btn-ghost btn-sm" onclick="closeAuthModal()" aria-label="關閉">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" onclick="setAuthTab('login')">登入</button>
+        <button id="tab-register" class="auth-tab" onclick="setAuthTab('register')">註冊新帳號</button>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+        <div class="field">
+          <label for="auth-username">帳號（3～20 碼英數或底線）</label>
+          <input id="auth-username" class="input" type="text" autocomplete="username" placeholder="例如：s11301" required>
+        </div>
+        <div id="auth-nickname-field" class="field hidden">
+          <label for="auth-nickname">排行榜暱稱（1～12 字，不可與他人重複）</label>
+          <input id="auth-nickname" class="input" type="text" maxlength="12" placeholder="例如：305小陳">
+        </div>
+        <div class="field">
+          <label for="auth-password">密碼（至少 4 碼）</label>
+          <input id="auth-password" class="input" type="password" autocomplete="current-password" placeholder="請輸入密碼" required>
+        </div>
+        <div id="auth-error" class="form-error"></div>
+        <button id="auth-submit-btn" type="submit" class="btn btn-primary btn-lg">登入</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================
+       MODAL 2：時機一 — 恭喜登上第 X 名（留宣言彈窗）
+       ===================================== -->
+  <div id="motto-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span class="notice-tag" style="background:var(--highlight); color:var(--highlight-ink);">TOP 3 PODIUM</span>
+        <button class="btn-ghost btn-sm" onclick="closeMottoModal()" aria-label="關閉">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <h3 id="motto-modal-title" style="margin:4px 0 6px; font-size:20px;">恭喜登上第 1 名！</h3>
+      <p id="motto-modal-desc" style="margin:0 0 16px; font-size:13.5px; color:var(--ink-secondary);">
+        你已經站上頒獎台了，留一句短句放上頭頂氣泡吧（限 15 字，每日可修改一次）。
+      </p>
+
+      <div id="motto-modal-editable">
+        <div class="field">
+          <input id="modal-motto-input" class="input" type="text" maxlength="15" placeholder="例如：7000 單只是熱身" oninput="updateCharCount('modal-motto-input', 'modal-motto-count', 15)">
+          <div style="display:flex; justify-content:space-between; margin-top:6px; font-size:12px; color:var(--ink-muted);">
+            <span>所有前三名榜單會同步顯示此宣言</span>
+            <span id="modal-motto-count" class="mono">0 / 15</span>
+          </div>
+        </div>
+        <div id="modal-motto-error" class="form-error"></div>
+        <div style="display:flex; gap:10px;">
+          <button id="modal-motto-save" class="btn btn-primary" style="flex:1;" onclick="saveMottoFromModal()">放上頒獎台</button>
+          <button class="btn" onclick="closeMottoModal()">先維持原樣</button>
+        </div>
+      </div>
+
+      <div id="motto-modal-locked" class="hidden">
+        <div class="rank-rule-note" style="margin:0 0 14px;">
+          <span>今天已經修改過宣言了，目前頒獎台會顯示你設定的句子，明天可再換新台詞。</span>
+        </div>
+        <button class="btn btn-primary btn-lg" onclick="closeMottoModal()">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================
+       MODAL 3：自訂確認框（取代原生 confirm）
+       ===================================== -->
+  <div id="confirm-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:360px;">
+      <h3 id="confirm-title" style="margin:0 0 8px; font-size:16.5px;">確認操作</h3>
+      <p id="confirm-message" style="margin:0 0 18px; font-size:14px; color:var(--ink-secondary);"></p>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-sm" onclick="resolveConfirm(false)">取消</button>
+        <button id="confirm-ok-btn" class="btn btn-primary btn-sm" onclick="resolveConfirm(true)">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知容器 -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+ <script>
+    // ==========================================
+    // 1. 基本設定區（部署 GAS 後請填入網址）
+    // ==========================================
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbyftb1ww2I1R9-amwxH8XkcsdglookDYRyd_YdCYXkKsuOwgsxympi0g46fWng-sJgd/exec';
+
+    // 結算評語圖片設定（放於同層資料夾，找不到檔案會自動隱藏不破圖）
+    const SCORE_IMAGES = {
+      s90: 'rank_s.png',
+      s70: 'rank_a.png',
+      s60: 'rank_b.png',
+      under60: 'rank_c.png'
+    };
+
+    const RANK_QUOTA = {
+      gsat: 50,
+      textbook: 50,
+      confusable: 20
+    };
+
+    const QUICK_QUOTA = {
+      gsat: 20,
+      textbook: 20,
+      confusable: 10
+    };
+
+    const STORAGE_KEYS = {
+      AUTH: 'gsat_paper_auth_v1',
+      VOCAB: 'gsat_paper_vocab_v1',
+      PREFS: 'gsat_paper_prefs_v1',
+      NOTICE_DISMISSED: 'gsat_paper_notice_dismissed'
+    };
+
+    // ==========================================
+    // 2. 全域狀態管理
+    // ==========================================
+    const state = {
+      view: 'home',
+      user: null,
+      token: '',
+      today: '',
+      announcement: '',
+      vocab: { gsat: [], textbook: [], confusable: [] },
+      leaderboards: {},
+      records: [],
+      wrongWords: [],
+      prefs: { theme: 'light', autoSpeak: true, speechRate: 0.95 },
+
+      // 首頁出題選項
+      selectedBank: 'gsat',
+      selectedVols: ['1', '2', '3', '4', '5'],
+      selectedMode: 'en2zh',
+      selectedSize: 'rank', // 'rank' | 'quick'
+      activeLeaderboardKey: 'gsat_en2zh',
+      wrongFilter: 'all',
+
+      // 測驗進行中狀態
+      quiz: {
+        active: false,
+        isWrongReview: false,
+        bank: 'gsat',
+        mode: 'en2zh',
+        scope: '',
+        ranked: false,
+        list: [],
+        index: 0,
+        correctCount: 0,
+        wrongItems: [],
+        masteredKeys: [],
+        wrongDetailForResult: [],
+        answered: false,
+        startTime: 0,
+        timerId: null,
+        autoNextId: null,
+        currentSpeakText: ''
+      },
+
+      // Modal 控制
+      authTab: 'login',
+      confirmResolver: null,
+      prefSyncTimer: null
+    };
+
+    // ==========================================
+    // 3. 初始化與雲端載入（含本機題庫快取）
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLocalPrefs();
+      loadLocalAuth();
+      loadLocalVocabCache();
+      updateSetupUI();
+      bindGlobalShortcuts();
+      bootstrapFromCloud();
+    });
+
+    function loadLocalPrefs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.PREFS);
+        if (raw) {
+          const p = JSON.parse(raw);
+          state.prefs.theme = p.theme === 'dark' ? 'dark' : 'light';
+          state.prefs.autoSpeak = p.autoSpeak !== false;
+          state.prefs.speechRate = Number(p.speechRate) || 0.95;
+        }
+      } catch (_) {}
+      applyPrefsToUI();
+    }
+
+    function loadLocalAuth() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.AUTH);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved && saved.username && saved.token) {
+            state.token = saved.token;
+            state.user = saved.user || { username: saved.username, nickname: saved.username };
+          }
+        }
+      } catch (_) {}
+      renderAuthHeader();
+    }
+
+    function loadLocalVocabCache() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.VOCAB);
+        if (raw) {
+          const cached = JSON.parse(raw);
+          if (cached && Array.isArray(cached.gsat)) {
+            state.vocab = cached;
+            updateVocabCountsUI(true);
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function bootstrapFromCloud() {
+      if (!GAS_URL || GAS_URL.includes('請貼上你的')) {
+        document.getElementById('vocab-status').textContent = '請先設定 GAS_URL';
+        showToast('請先在 index.html 填入 Google Apps Script 部署網址', 'warn');
+        return;
+      }
+
+      try {
+        const params = new URLSearchParams({ action: 'bootstrap' });
+        if (state.user && state.token) {
+          params.set('username', state.user.username);
+          params.set('token', state.token);
+        }
+
+        const res = await fetch(GAS_URL + '?' + params.toString());
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || '載入失敗');
+
+        state.today = data.today || '';
+        state.vocab = data.vocab || { gsat: [], textbook: [], confusable: [] };
+        state.leaderboards = data.leaderboards || {};
+        state.announcement = (data.config && data.config.announcement) || '';
+
+        try {
+          localStorage.setItem(STORAGE_KEYS.VOCAB, JSON.stringify(state.vocab));
+        } catch (_) {}
+
+        // 若有自動登入驗證成功則更新帳號資料；若 token 過期則清除
+        if (data.user) {
+          applyLoggedInSession(data.user, state.token, data.records || [], data.wrongWords || []);
+        } else if (state.token) {
+          clearAuthSession(false);
+        }
+
+        renderNotice();
+        updateVocabCountsUI(false);
+        renderAllDataViews();
+      } catch (err) {
+        const hasCache = getTotalVocabCount() > 0;
+        document.getElementById('vocab-status').textContent = hasCache ? '離線快取模式' : '題庫連線失敗';
+        showToast('雲端同步失敗：' + err.message, 'error');
+      }
+    }
+
+    async function postGAS(payload) {
+      if (!GAS_URL || GAS_URL.includes('請貼上你的')) {
+        throw new Error('尚未設定 Google Apps Script 網址');
+      }
+      // 使用 text/plain 避開瀏覽器 CORS Preflight，GAS doPost 可正常解析 JSON
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '請求失敗');
+      return data;
+    }
+
+    // ==========================================
+    // 4. 導覽切換與公告列
+    // ==========================================
+    async function switchView(viewName) {
+      if (state.quiz.active && viewName !== 'quiz') {
+        const ok = await showConfirm('離開目前測驗？', '中途離開將不會儲存本次作答進度。');
+        if (!ok) return;
+        stopQuizRuntime();
+      }
+
+      state.view = viewName;
+      const views = ['home', 'quiz', 'result', 'wrong', 'leaderboard', 'records', 'account'];
+      views.forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+      });
+
+      document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+
+      if (viewName === 'home') {
+        renderHomeStats();
+        renderHomePodium();
+      } else if (viewName === 'wrong') {
+        renderWrongBook();
+      } else if (viewName === 'leaderboard') {
+        renderFullLeaderboard();
+      } else if (viewName === 'records') {
+        renderRecordsPage();
+      } else if (viewName === 'account') {
+        renderAccountPage();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderNotice() {
+      const bar = document.getElementById('notice-bar');
+      const text = (state.announcement || '').trim();
+      if (!text) {
+        bar.classList.add('hidden');
+        return;
+      }
+      const dismissed = sessionStorage.getItem(STORAGE_KEYS.NOTICE_DISMISSED);
+      if (dismissed === text) {
+        bar.classList.add('hidden');
+        return;
+      }
+      document.getElementById('notice-text').textContent = text;
+      bar.classList.remove('hidden');
+    }
+
+    function dismissNotice() {
+      sessionStorage.setItem(STORAGE_KEYS.NOTICE_DISMISSED, (state.announcement || '').trim());
+      document.getElementById('notice-bar').classList.add('hidden');
+    }
+
+    // ==========================================
+    // 5. 帳號註冊、登入、登出與雲端偏好同步
+    // ==========================================
+    function onUserChipClick() {
+      if (state.user) {
+        switchView('account');
+      } else {
+        openAuthModal('login');
+      }
+    }
+
+    function openAuthModal(tab) {
+      setAuthTab(tab || 'login');
+      document.getElementById('auth-error').textContent = '';
+      document.getElementById('auth-password').value = '';
+      document.getElementById('auth-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('auth-username').focus(), 40);
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    function setAuthTab(tab) {
+      state.authTab = tab;
+      document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+      document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+      document.getElementById('auth-nickname-field').classList.toggle('hidden', tab !== 'register');
+      document.getElementById('auth-nickname').required = (tab === 'register');
+      document.getElementById('auth-submit-btn').textContent = tab === 'register' ? '建立帳號並登入' : '登入';
+      document.getElementById('auth-error').textContent = '';
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const username = document.getElementById('auth-username').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const nickname = document.getElementById('auth-nickname').value.trim();
+      const errEl = document.getElementById('auth-error');
+      const btn = document.getElementById('auth-submit-btn');
+
+      errEl.textContent = '';
+      btn.disabled = true;
+      btn.textContent = '連線驗證中...';
+
+      try {
+        const action = state.authTab === 'register' ? 'register' : 'login';
+        const data = await postGAS({ action, username, password, nickname });
+        state.leaderboards = data.leaderboards || state.leaderboards;
+        applyLoggedInSession(data.user, data.token, data.records || [], data.wrongWords || []);
+        closeAuthModal();
+        renderAllDataViews();
+        showToast(action === 'register' ? `歡迎加入，${data.user.nickname}！` : `歡迎回來，${data.user.nickname}`);
+      } catch (err) {
+        errEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = state.authTab === 'register' ? '建立帳號並登入' : '登入';
+      }
+    }
+
+    function applyLoggedInSession(user, token, records, wrongWords) {
+      state.user = user;
+      state.token = token;
+      state.records = records || [];
+      state.wrongWords = wrongWords || [];
+
+      if (user && user.prefs) {
+        state.prefs = {
+          theme: user.prefs.theme === 'dark' ? 'dark' : 'light',
+          autoSpeak: user.prefs.autoSpeak !== false,
+          speechRate: Number(user.prefs.speechRate) || 0.95
+        };
+        saveLocalPrefs();
+        applyPrefsToUI();
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify({
+          username: user.username,
+          token: token,
+          user: user
+        }));
+      } catch (_) {}
+
+      renderAuthHeader();
+    }
+
+    async function logout() {
+      const ok = await showConfirm('確定要登出嗎？', '登出後仍可離線刷題，但成績與錯題將不會同步至雲端。');
+      if (!ok) return;
+      clearAuthSession(true);
+    }
+
+    function clearAuthSession(notify) {
+      state.user = null;
+      state.token = '';
+      state.records = [];
+      state.wrongWords = [];
+      localStorage.removeItem(STORAGE_KEYS.AUTH);
+      renderAuthHeader();
+      renderAllDataViews();
+      if (notify) showToast('已登出帳號');
+    }
+
+    function renderAuthHeader() {
+      const chip = document.getElementById('user-chip');
+      const text = document.getElementById('user-chip-text');
+      const badge = document.getElementById('nav-wrong-badge');
+
+      if (state.user) {
+        chip.classList.add('logged-in');
+        text.textContent = state.user.nickname || state.user.username;
+      } else {
+        chip.classList.remove('logged-in');
+        text.textContent = '登入 / 註冊';
+      }
+
+      const wCount = state.wrongWords.length;
+      badge.textContent = wCount;
+      badge.classList.toggle('hidden', wCount === 0);
+    }
+
+    // 偏好設定與深淺色同步
+    function toggleTheme() {
+      state.prefs.theme = state.prefs.theme === 'dark' ? 'light' : 'dark';
+      applyPrefsToUI();
+      saveLocalPrefs();
+      queueSyncPrefsToCloud();
+    }
+
+    function onPrefChanged() {
+      state.prefs.theme = document.getElementById('pref-dark').checked ? 'dark' : 'light';
+      state.prefs.autoSpeak = document.getElementById('pref-autospeak').checked;
+      state.prefs.speechRate = Number(document.getElementById('pref-rate').value) || 0.95;
+      applyPrefsToUI();
+      saveLocalPrefs();
+      queueSyncPrefsToCloud();
+    }
+
+    function applyPrefsToUI() {
+      const isDark = state.prefs.theme === 'dark';
+      document.body.classList.toggle('dark-mode', isDark);
+      document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+
+      const darkEl = document.getElementById('pref-dark');
+      const autoEl = document.getElementById('pref-autospeak');
+      const rateEl = document.getElementById('pref-rate');
+      if (darkEl) darkEl.checked = isDark;
+      if (autoEl) autoEl.checked = state.prefs.autoSpeak;
+      if (rateEl) rateEl.value = String(state.prefs.speechRate);
+    }
+
+    function saveLocalPrefs() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PREFS, JSON.stringify(state.prefs));
+      } catch (_) {}
+    }
+
+    function queueSyncPrefsToCloud() {
+      if (!state.user || !state.token) return;
+      const statusEl = document.getElementById('pref-sync-status');
+      if (statusEl) statusEl.textContent = '同步中...';
+
+      clearTimeout(state.prefSyncTimer);
+      state.prefSyncTimer = setTimeout(async () => {
+        try {
+          const data = await postGAS({
+            action: 'updatePrefs',
+            username: state.user.username,
+            token: state.token,
+            theme: state.prefs.theme,
+            autoSpeak: state.prefs.autoSpeak,
+            speechRate: state.prefs.speechRate
+          });
+          if (data.user) {
+            state.user = data.user;
+            localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify({
+              username: state.user.username,
+              token: state.token,
+              user: state.user
+            }));
+          }
+          if (statusEl) statusEl.textContent = '已同步至雲端';
+        } catch (err) {
+          if (statusEl) statusEl.textContent = '同步失敗';
+          showToast('偏好設定雲端同步失敗：' + err.message, 'error');
+        }
+      }, 450);
+    }
+
+    // ==========================================
+    // 6. 首頁題庫設定與 Bento 儀表板
+    // ==========================================
+    function getTotalVocabCount() {
+      return state.vocab.gsat.length + state.vocab.textbook.length + state.vocab.confusable.length;
+    }
+
+    function updateVocabCountsUI(isCache) {
+      document.getElementById('count-gsat').textContent = `${state.vocab.gsat.length} 題`;
+      document.getElementById('count-textbook').textContent = `${state.vocab.textbook.length} 題 · 1–5 冊`;
+      document.getElementById('count-confusable').textContent = `${state.vocab.confusable.length} 題 · 辨析`;
+
+      const total = getTotalVocabCount();
+      const statusEl = document.getElementById('vocab-status');
+      statusEl.textContent = total > 0
+        ? (isCache ? `快取就緒（更新中）` : `題庫已同步 · 共 ${total} 題`)
+        : '尚無題庫資料';
+
+      updateSetupUI();
+    }
+
+    function selectBank(bank) {
+      state.selectedBank = bank;
+      document.querySelectorAll('.bank-card').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.bank === bank);
+      });
+      updateSetupUI();
+      renderHomePodium();
+    }
+
+    function toggleVol(vol) {
+      const idx = state.selectedVols.indexOf(vol);
+      if (idx >= 0) {
+        if (state.selectedVols.length === 1) {
+          showToast('請至少保留勾選一冊', 'warn');
+          return;
+        }
+        state.selectedVols.splice(idx, 1);
+      } else {
+        state.selectedVols.push(vol);
+      }
+      state.selectedVols.sort();
+      updateSetupUI();
+    }
+
+    function toggleAllVols() {
+      if (state.selectedVols.length === 5) {
+        state.selectedVols = ['1'];
+      } else {
+        state.selectedVols = ['1', '2', '3', '4', '5'];
+      }
+      updateSetupUI();
+    }
+
+    function selectMode(mode) {
+      state.selectedMode = mode;
+      document.querySelectorAll('.segment-btn[data-mode]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+      updateSetupUI();
+      renderHomePodium();
+    }
+
+    function selectSize(size) {
+      state.selectedSize = size;
+      document.querySelectorAll('.segment-btn[data-size]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.size === size);
+      });
+      updateSetupUI();
+    }
+
+    function getFilteredPool() {
+      if (state.selectedBank === 'gsat') return state.vocab.gsat;
+      if (state.selectedBank === 'confusable') return state.vocab.confusable;
+      return state.vocab.textbook.filter(item => state.selectedVols.includes(String(item.vol)));
+    }
+
+    function isCurrentConfigRanked() {
+      if (state.selectedSize !== 'rank') return false;
+      if (state.selectedBank === 'textbook' && state.selectedVols.length !== 5) return false;
+      const pool = getFilteredPool();
+      const minNeed = RANK_QUOTA[state.selectedBank] || 50;
+      return pool.length >= minNeed;
+    }
+
+    function updateSetupUI() {
+      const bank = state.selectedBank;
+      const isTextbook = bank === 'textbook';
+      const isConfusable = bank === 'confusable';
+
+      document.getElementById('textbook-vol-panel').classList.toggle('hidden', !isTextbook);
+      document.getElementById('mode-section').classList.toggle('hidden', isConfusable);
+
+      // 更新分冊膠囊狀態
+      document.querySelectorAll('.pill-btn[data-vol]').forEach(btn => {
+        btn.classList.toggle('active', state.selectedVols.includes(btn.dataset.vol));
+      });
+      document.getElementById('pill-vol-all').classList.toggle('active', state.selectedVols.length === 5);
+
+      const pool = getFilteredPool();
+      document.getElementById('vol-selected-count').textContent = `範圍內 ${pool.length} 題`;
+
+      const rankCount = RANK_QUOTA[bank];
+      const quickCount = QUICK_QUOTA[bank];
+      document.getElementById('size-rank-title').textContent = `正式衝榜（${rankCount} 題）`;
+      document.getElementById('size-quick-title').textContent = `快速刷題（${quickCount} 題）`;
+
+      const noteBox = document.getElementById('rank-rule-note');
+      const noteText = document.getElementById('rank-rule-text');
+      const canRank = isCurrentConfigRanked();
+
+      if (!state.user) {
+        noteBox.classList.remove('is-ranked');
+        noteText.textContent = '目前為訪客狀態：可直接練習，登入後才能登錄排行榜、保留雲端紀錄與使用頒獎台宣言。';
+      } else if (canRank) {
+        noteBox.classList.add('is-ranked');
+        noteText.textContent = `符合正式排行榜資格：測驗結束自動結算名次，前 3 名可於頒獎台顯示頭頂宣言。`;
+      } else {
+        noteBox.classList.remove('is-ranked');
+        if (state.selectedSize === 'quick') {
+          noteText.textContent = '快速刷題模式：成績會寫入個人學習紀錄與錯題本，但不列入公開排行榜。';
+        } else if (isTextbook && state.selectedVols.length < 5) {
+          noteText.textContent = '分冊練習模式：勾選「全選五冊」即可開啟正式排行榜資格。';
+        } else {
+          noteText.textContent = `目前該範圍題庫共 ${pool.length} 題（未達正式衝榜門檻 ${rankCount} 題），將以一般練習計分。`;
+        }
+      }
+
+      const startBtn = document.getElementById('start-quiz-btn');
+      const startText = document.getElementById('start-btn-text');
+      const minPlayable = isConfusable ? 1 : 4;
+      if (pool.length < minPlayable) {
+        startBtn.disabled = true;
+        startText.textContent = getTotalVocabCount() === 0 ? '題庫載入中...' : `所選範圍題數不足（需至少 ${minPlayable} 題）`;
+      } else {
+        const actualCount = Math.min(state.selectedSize === 'rank' ? rankCount : quickCount, pool.length);
+        startBtn.disabled = false;
+        startText.textContent = `開始測驗（共 ${actualCount} 題）`;
+      }
+    }
+
+    function renderAllDataViews() {
+      renderAuthHeader();
+      updateSetupUI();
+      renderHomeStats();
+      renderHomePodium();
+      if (state.view === 'wrong') renderWrongBook();
+      if (state.view === 'leaderboard') renderFullLeaderboard();
+      if (state.view === 'records') renderRecordsPage();
+      if (state.view === 'account') renderAccountPage();
+    }
+
+    function renderHomeStats() {
+      const totalQEl = document.getElementById('stat-total-q');
+      const totalRunsEl = document.getElementById('stat-total-runs');
+      const bestEl = document.getElementById('stat-best-score');
+      const avgEl = document.getElementById('stat-avg-score');
+      const wrongEl = document.getElementById('stat-wrong-count');
+      const mottoEl = document.getElementById('stat-motto-preview');
+      const mottoHint = document.getElementById('stat-motto-hint');
+
+      if (!state.user) {
+        totalQEl.textContent = '—';
+        totalRunsEl.textContent = '登入後同步雲端紀錄';
+        bestEl.textContent = '—';
+        avgEl.textContent = '尚未登入';
+        wrongEl.textContent = '0';
+        mottoEl.textContent = '登入後設定';
+        mottoHint.textContent = '前三名可顯示頭頂氣泡';
+        return;
+      }
+
+      const recs = state.records || [];
+      const totalQ = recs.reduce((acc, r) => acc + (r.questionCount || 0), 0);
+      const totalCorrect = recs.reduce((acc, r) => acc + (r.correctCount || 0), 0);
+      const bestScore = recs.length > 0 ? Math.max(...recs.map(r => r.score || 0)) : null;
+      const avgAcc = totalQ > 0 ? Math.round((totalCorrect / totalQ) * 100) : null;
+
+      totalQEl.textContent = totalQ;
+      totalRunsEl.textContent = `累計完成 ${recs.length} 回測驗`;
+      bestEl.textContent = bestScore !== null ? bestScore : '—';
+      avgEl.textContent = avgAcc !== null ? `整體答對率 ${avgAcc}%` : '尚無作答紀錄';
+      wrongEl.textContent = state.wrongWords.length;
+
+      mottoEl.textContent = state.user.motto ? `「${state.user.motto}」` : '尚未留下宣言';
+      mottoHint.textContent = state.user.muteMotto
+        ? '此帳號宣言功能已停用'
+        : (state.user.canEditMottoToday ? '今日可修改（點擊編輯）' : '今日已修改，明日可再換');
+    }
+
+    // ==========================================
+    // 7. 頒獎台（頭上迷你氣泡，限前三名）與完整排行榜
+    // ==========================================
+    function getActiveBoardKeyFromSetup() {
+      if (state.selectedBank === 'confusable') return 'confusable';
+      return `${state.selectedBank}_${state.selectedMode}`;
+    }
+
+    function getBoardLabel(bKey) {
+      const labels = {
+        gsat_en2zh: '學測單字 · 看英選中',
+        gsat_zh2en: '學測單字 · 看中選英',
+        textbook_en2zh: '課本全五冊 · 看英選中',
+        textbook_zh2en: '課本全五冊 · 看中選英',
+        confusable: '相近字詞辨析'
+      };
+      return labels[bKey] || bKey;
+    }
+
+    function renderHomePodium() {
+      const bKey = getActiveBoardKeyFromSetup();
+      document.getElementById('home-podium-sub').textContent = getBoardLabel(bKey);
+      const board = state.leaderboards[bKey] || { top: [], myEntry: null };
+      renderPodiumHTML('home-podium-container', board.top || []);
+
+      const strip = document.getElementById('home-my-rank-strip');
+      if (state.user && board.myEntry) {
+        strip.classList.remove('hidden');
+        document.getElementById('home-my-rank-label').textContent = `你在此模式目前排名`;
+        document.getElementById('home-my-rank-val').textContent = `第 ${board.myEntry.rank} 名 · ${board.myEntry.score} 分 (${formatTime(board.myEntry.duration)})`;
+      } else {
+        strip.classList.add('hidden');
+      }
+    }
+
+    function selectLeaderboardTab(bKey) {
+      state.activeLeaderboardKey = bKey;
+      document.querySelectorAll('.pill-btn[data-bkey]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.bkey === bKey);
+      });
+      renderFullLeaderboard();
+    }
+
+    function renderFullLeaderboard() {
+      const bKey = state.activeLeaderboardKey;
+      const board = state.leaderboards[bKey] || { top: [], myEntry: null, totalPlayers: 0 };
+      const top = board.top || [];
+
+      renderPodiumHTML('full-podium-container', top);
+
+      const tbody = document.getElementById('full-leaderboard-body');
+      const rest = top.slice(3); // 第 4～10 名（嚴格不顯示宣言）
+
+      if (top.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--ink-muted); padding:24px;">目前尚未有人登錄此模式榜單，快來拿下第一個第一名。</td></tr>';
+      } else if (rest.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--ink-muted); padding:16px;">第 4 名以下尚無其他紀錄</td></tr>';
+      } else {
+        const myUname = state.user ? state.user.username : '';
+        tbody.innerHTML = rest.map(entry => {
+          const isMe = myUname && entry.username === myUname;
+          return `
+            <tr class="${isMe ? 'is-me' : ''}">
+              <td class="mono">#${String(entry.rank).padStart(2, '0')}</td>
+              <td>${escapeHtml(entry.nickname)}${isMe ? ' <span class="mono" style="font-size:11px; color:var(--accent-ink);">(你)</span>' : ''}</td>
+              <td class="mono"><strong>${entry.score}</strong> 分</td>
+              <td class="mono">${formatTime(entry.duration)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const footer = document.getElementById('full-my-rank-footer');
+      if (state.user && board.myEntry) {
+        footer.classList.remove('hidden');
+        document.getElementById('full-my-rank-text').textContent = `你的最佳排名：第 ${board.myEntry.rank} 名（共 ${board.totalPlayers} 人上榜）`;
+        document.getElementById('full-my-rank-score').textContent = `${board.myEntry.score} 分 · ${formatTime(board.myEntry.duration)}`;
+      } else {
+        footer.classList.add('hidden');
+      }
+    }
+
+    function renderPodiumHTML(containerId, topList) {
+      const container = document.getElementById(containerId);
+      if (!topList || topList.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:28px 12px; color:var(--ink-muted); font-size:13.5px; border:1px dashed var(--border-hair); border-radius:var(--radius-sm);">頒獎台目前空席，完成正式測驗即可搶佔前三名並放上你的宣言。</div>';
+        return;
+      }
+
+      // 視覺站位：左 2、中 1、右 3
+      const slots = [
+        { rank: 2, data: topList[1] || null },
+        { rank: 1, data: topList[0] || null },
+        { rank: 3, data: topList[2] || null }
+      ];
+
+      container.innerHTML = `<div class="podium-stage">${slots.map(slot => {
+        const d = slot.data;
+        if (!d) {
+          return `
+            <div class="podium-slot rank-${slot.rank}">
+              <div class="podium-bubble empty">從缺</div>
+              <div class="podium-avatar" style="opacity:0.4;">—</div>
+              <div class="podium-base" style="opacity:0.55;">
+                <span class="podium-rank-num">NO.0${slot.rank}</span>
+                <span class="podium-name">等待挑戰者</span>
+                <span class="podium-score">—</span>
+              </div>
+            </div>
+          `;
+        }
+        const initial = Array.from(d.nickname || '?')[0] || '?';
+        const hasMotto = Boolean((d.motto || '').trim());
+        const bubbleHtml = hasMotto
+          ? `<div class="podium-bubble">${escapeHtml(d.motto)}</div>`
+          : `<div class="podium-bubble empty">低調，還沒留話</div>`;
+
+        return `
+          <div class="podium-slot rank-${slot.rank}">
+            ${bubbleHtml}
+            <div class="podium-avatar">${escapeHtml(initial)}</div>
+            <div class="podium-base">
+              <span class="podium-rank-num">NO.0${slot.rank}</span>
+              <span class="podium-name" title="${escapeHtml(d.nickname)}">${escapeHtml(d.nickname)}</span>
+              <span class="podium-score">${d.score} 分</span>
+              <span class="podium-time">${formatTime(d.duration)}</span>
+            </div>
+          </div>
+        `;
+      }).join('')}</div>`;
+    }
+
+    async function refreshLeaderboards() {
+      try {
+        const params = new URLSearchParams({ action: 'getLeaderboards' });
+        if (state.user) params.set('username', state.user.username);
+        const res = await fetch(GAS_URL + '?' + params.toString());
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error);
+        state.leaderboards = data.leaderboards || {};
+        renderFullLeaderboard();
+        renderHomePodium();
+        showToast('排行榜已更新');
+      } catch (err) {
+        showToast('更新失敗：' + err.message, 'error');
+      }
+    }
+
+    // ==========================================
+    // 8. 測驗核心（三題庫＋錯題本＋發音防截斷＋快捷鍵）
+    // ==========================================
+    function startQuiz() {
+      const bank = state.selectedBank;
+      const pool = getFilteredPool();
+      const targetSize = state.selectedSize === 'rank' ? RANK_QUOTA[bank] : QUICK_QUOTA[bank];
+      const count = Math.min(targetSize, pool.length);
+
+      if (bank === 'confusable' && pool.length < 1) return showToast('相近字詞辨析題庫目前為空', 'warn');
+      if (bank !== 'confusable' && pool.length < 4) return showToast('所選範圍單字不足 4 個，無法出題', 'warn');
+
+      const sampled = shuffle([...pool]).slice(0, count);
+      const mode = bank === 'confusable' ? 'confusable' : state.selectedMode;
+      const scope = bank === 'textbook'
+        ? state.selectedVols.join(',')
+        : (bank === 'gsat' ? 'all' : 'confusable');
+
+      launchQuizSession({
+        isWrongReview: false,
+        bank,
+        mode,
+        scope,
+        ranked: Boolean(state.user && isCurrentConfigRanked()),
+        items: sampled.map(raw => normalizeQuestionItem(bank, raw, mode))
+      });
+    }
+
+    function startWrongWordsQuiz() {
+      if (!state.user) {
+        openAuthModal('login');
+        return;
+      }
+      const list = getFilteredWrongWords();
+      if (list.length === 0) {
+        showToast('目前篩選範圍內沒有錯題可考', 'warn');
+        return;
+      }
+
+      const quizItems = shuffle([...list]).slice(0, 30).map(w => {
+        if (w.bank === 'confusable') {
+          const origId = w.itemKey.replace(/^confusable::/, '');
+          const orig = state.vocab.confusable.find(c => c.id === origId);
+          if (orig) return normalizeQuestionItem('confusable', orig, 'confusable', w.itemKey);
+        }
+        return {
+          bank: w.bank,
+          itemKey: w.itemKey,
+          type: 'vocab',
+          direction: 'en2zh',
+          prompt: w.word,
+          pos: w.pos || '',
+          correctAnswer: w.meaning,
+          speakWord: w.word,
+          explain: w.extra || '',
+          eyebrow: `WRONG BOOK · ${bankShortLabel(w.bank)} · 連對 ${w.correctStreak}/2`
+        };
+      });
+
+      const primaryBank = state.wrongFilter === 'all' ? (quizItems[0].bank || 'gsat') : state.wrongFilter;
+      launchQuizSession({
+        isWrongReview: true,
+        bank: primaryBank,
+        mode: 'wrong_review',
+        scope: '錯題本複習',
+        ranked: false,
+        items: quizItems
+      });
+    }
+
+    function normalizeQuestionItem(bank, raw, mode, forcedKey) {
+      if (bank === 'confusable') {
+        const key = forcedKey || ('confusable::' + raw.id);
+        return {
+          bank: 'confusable',
+          itemKey: key,
+          type: 'confusable',
+          direction: 'confusable',
+          prompt: raw.question,
+          pos: raw.group || '',
+          options: shuffle([...raw.options]),
+          correctAnswer: raw.answer,
+          speakWord: raw.answer,
+          explain: raw.explain || '',
+          eyebrow: raw.group ? `CONFUSABLE · ${raw.group}` : 'CONFUSABLE'
+        };
+      }
+
+      const key = forcedKey || (bank === 'textbook'
+        ? `textbook::${raw.vol}::${raw.word.toLowerCase()}`
+        : `gsat::${raw.word.toLowerCase()}`);
+
+      const isEn2Zh = (mode === 'en2zh');
+      return {
+        bank,
+        itemKey: key,
+        type: 'vocab',
+        direction: mode,
+        prompt: isEn2Zh ? raw.word : raw.meaning,
+        pos: raw.pos || '',
+        correctAnswer: isEn2Zh ? raw.meaning : raw.word,
+        speakWord: raw.word,
+        wordOriginal: raw.word,
+        meaningOriginal: raw.meaning,
+        explain: raw.example || '',
+        eyebrow: bank === 'textbook' ? `VOL.0${raw.vol}` : 'GSAT VOCAB'
+      };
+    }
+
+    function launchQuizSession(config) {
+      stopQuizRuntime();
+      state.quiz = {
+        active: true,
+        isWrongReview: config.isWrongReview,
+        bank: config.bank,
+        mode: config.mode,
+        scope: config.scope,
+        ranked: config.ranked,
+        list: config.items,
+        index: 0,
+        correctCount: 0,
+        wrongItems: [],
+        masteredKeys: [],
+        wrongDetailForResult: [],
+        answered: false,
+        startTime: Date.now(),
+        timerId: null,
+        autoNextId: null,
+        currentSpeakText: ''
+      };
+
+      const tagText = config.isWrongReview
+        ? 'WRONG REVIEW'
+        : `${bankShortLabel(config.bank)} · ${modeShortLabel(config.mode)}`;
+      document.getElementById('quiz-tag').textContent = tagText;
+
+      switchView('quiz');
+      state.quiz.timerId = setInterval(updateLiveTimer, 250);
+      updateLiveTimer();
+      renderCurrentQuestion();
+    }
+
+    function stopQuizRuntime() {
+      state.quiz.active = false;
+      clearInterval(state.quiz.timerId);
+      clearTimeout(state.quiz.autoNextId);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function updateLiveTimer() {
+      const sec = Math.floor((Date.now() - state.quiz.startTime) / 1000);
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      document.getElementById('quiz-timer').textContent = `${mm}:${ss}`;
+    }
+
+    function renderCurrentQuestion() {
+      const q = state.quiz;
+      const item = q.list[q.index];
+      q.answered = false;
+      clearTimeout(q.autoNextId);
+
+      const total = q.list.length;
+      const curNum = String(q.index + 1).padStart(2, '0');
+      const totalNum = String(total).padStart(2, '0');
+
+      document.getElementById('quiz-progress').textContent = `${curNum} / ${totalNum}`;
+      document.getElementById('quiz-progress-fill').style.width = `${(q.index / total) * 100}%`;
+      document.getElementById('quiz-live-score').textContent = `${Math.round((q.correctCount / total) * 100)} 分`;
+      document.getElementById('question-eyebrow').textContent = `${item.eyebrow} · Q${curNum}`;
+
+      const wordEl = document.getElementById('question-word');
+      wordEl.className = 'q-word';
+      if (item.type === 'confusable') {
+        wordEl.classList.add('is-sentence');
+      } else if (item.direction === 'zh2en') {
+        wordEl.classList.add('is-zh');
+      } else {
+        wordEl.classList.add('serif');
+      }
+      wordEl.textContent = item.prompt;
+
+      // 詞性標籤（pos）：有填才顯示；相近字詞辨析把 group 放 eyebrow 避免提示答案
+      const posEl = document.getElementById('question-pos');
+      if (item.type === 'vocab' && item.pos) {
+        posEl.textContent = item.pos;
+        posEl.classList.remove('hidden');
+      } else {
+        posEl.classList.add('hidden');
+      }
+
+      // 發音按鈕控制
+      q.currentSpeakText = item.speakWord || '';
+      const speakBtn = document.getElementById('speak-btn');
+      const showSpeakBeforeAnswer = (item.type === 'vocab' && item.direction === 'en2zh');
+      speakBtn.classList.toggle('hidden', !showSpeakBeforeAnswer);
+      if (showSpeakBeforeAnswer && state.prefs.autoSpeak) {
+        speakText(q.currentSpeakText);
+      }
+
+      // 產生去重後的 4 個選項
+      const options = buildOptionsForItem(item);
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+
+      options.forEach((optText, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.dataset.val = optText;
+        btn.innerHTML = `
+          <span class="opt-key">${i + 1}</span>
+          <span class="opt-text">${escapeHtml(optText)}</span>
+          <span class="opt-mark"></span>
+        `;
+        btn.onclick = () => handleOptionSelect(btn, optText, item);
+        container.appendChild(btn);
+      });
+
+      document.getElementById('quiz-explain-box').classList.add('hidden');
+    }
+
+    function buildOptionsForItem(item) {
+      if (item.type === 'confusable') {
+        return item.options;
+      }
+      const isEn2Zh = item.direction === 'en2zh';
+      const field = isEn2Zh ? 'meaning' : 'word';
+
+      // 優先從同題庫抽干擾選項，不夠時補全部單字庫，並用 Set 嚴格去重
+      let sourcePool = item.bank === 'textbook' ? state.vocab.textbook : state.vocab.gsat;
+      let candidates = [...new Set(sourcePool.map(w => w[field]).filter(v => v && v !== item.correctAnswer))];
+      if (candidates.length < 3) {
+        const allCombined = [...state.vocab.gsat, ...state.vocab.textbook];
+        candidates = [...new Set(allCombined.map(w => w[field]).filter(v => v && v !== item.correctAnswer))];
+      }
+      const distractors = shuffle(candidates).slice(0, 3);
+      return shuffle([item.correctAnswer, ...distractors]);
+    }
+
+    function handleOptionSelect(clickedBtn, selectedVal, item) {
+      const q = state.quiz;
+      if (q.answered) return;
+      q.answered = true;
+
+      const allBtns = Array.from(document.querySelectorAll('#options-container .opt-btn'));
+      allBtns.forEach(b => { b.disabled = true; });
+
+      const isCorrect = (selectedVal === item.correctAnswer);
+
+      if (isCorrect) {
+        q.correctCount++;
+        clickedBtn.classList.add('correct');
+        clickedBtn.querySelector('.opt-mark').textContent = '正確';
+        if (q.isWrongReview) {
+          q.masteredKeys.push(item.itemKey);
+        }
+      } else {
+        clickedBtn.classList.add('wrong');
+        clickedBtn.querySelector('.opt-mark').textContent = '錯誤';
+        allBtns.forEach(b => {
+          if (b.dataset.val === item.correctAnswer) {
+            b.classList.add('correct');
+            b.querySelector('.opt-mark').textContent = '正解';
+          }
+        });
+
+        const wordForBook = item.type === 'confusable' ? (item.pos || item.correctAnswer) : (item.wordOriginal || item.speakWord);
+        const meaningForBook = item.type === 'confusable' ? item.correctAnswer : (item.meaningOriginal || item.correctAnswer);
+
+        q.wrongItems.push({
+          bank: item.bank,
+          itemKey: item.itemKey,
+          word: wordForBook,
+          pos: item.type === 'vocab' ? item.pos : '',
+          meaning: meaningForBook,
+          extra: item.explain || ''
+        });
+
+        q.wrongDetailForResult.push({
+          prompt: item.prompt,
+          pos: item.type === 'vocab' ? item.pos : '',
+          speakWord: item.speakWord,
+          userAnswer: selectedVal,
+          correctAnswer: item.correctAnswer,
+          explain: item.explain || ''
+        });
+      }
+
+      document.getElementById('quiz-live-score').textContent = `${Math.round((q.correctCount / q.list.length) * 100)} 分`;
+
+      // 若是看中選英或辨析題，作答後顯示發音鈕並唸出正確英文單字
+      const needPostSpeak = (item.type === 'confusable' || item.direction === 'zh2en');
+      if (needPostSpeak && item.speakWord) {
+        document.getElementById('speak-btn').classList.remove('hidden');
+      }
+
+      // 判斷是否停留解析區（答錯或相近字詞辨析有解析時，讓考生看懂再按下一題）
+      const explainBox = document.getElementById('quiz-explain-box');
+      const explainText = document.getElementById('quiz-explain-text');
+      const nextBtn = document.getElementById('next-q-btn');
+      nextBtn.textContent = (q.index + 1 >= q.list.length) ? '查看結算' : '下一題';
+
+      if (!isCorrect || (item.type === 'confusable' && item.explain)) {
+        explainBox.classList.remove('hidden');
+        explainBox.classList.toggle('is-wrong', !isCorrect);
+        if (item.explain) {
+          explainText.textContent = item.explain;
+        } else {
+          explainText.textContent = `正確答案：${item.correctAnswer}`;
+        }
+        if (needPostSpeak && state.prefs.autoSpeak && item.speakWord) {
+          speakText(item.speakWord);
+        }
+      } else {
+        // 答對一般單字題：避免截斷發音，等語音播完後再順暢切題
+        if (needPostSpeak && state.prefs.autoSpeak && item.speakWord) {
+          let moved = false;
+          const goNext = () => {
+            if (moved || !state.quiz.active) return;
+            moved = true;
+            q.autoNextId = setTimeout(advanceQuestion, 320);
+          };
+          speakText(item.speakWord, goNext);
+          // 保底計時：避免部分瀏覽器未觸發 onend
+          q.autoNextId = setTimeout(() => {
+            if (!moved && state.quiz.active) {
+              moved = true;
+              advanceQuestion();
+            }
+          }, 1500);
+        } else {
+          q.autoNextId = setTimeout(advanceQuestion, 680);
+        }
+      }
+    }
+
+    function advanceQuestion() {
+      const q = state.quiz;
+      if (!q.active || !q.answered) return;
+      clearTimeout(q.autoNextId);
+      q.index++;
+      if (q.index < q.list.length) {
+        renderCurrentQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    async function confirmQuitQuiz() {
+      await switchView('home');
+    }
+
+    function retrySameQuiz() {
+      if (state.quiz.isWrongReview) {
+        startWrongWordsQuiz();
+      } else {
+        startQuiz();
+      }
+    }
+
+    // 語音合成（附結束回呼避免截斷）
+    function speakText(text, onEndCallback) {
+      if (!('speechSynthesis' in window) || !text) {
+        if (typeof onEndCallback === 'function') onEndCallback();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = state.prefs.speechRate || 0.95;
+      if (typeof onEndCallback === 'function') {
+        u.onend = onEndCallback;
+        u.onerror = onEndCallback;
+      }
+      window.speechSynthesis.speak(u);
+    }
+
+    function speakCurrentWord() {
+      speakText(state.quiz.currentSpeakText);
+    }
+
+    function bindGlobalShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        if (!state.quiz.active || state.view !== 'quiz') return;
+        const modalOpen = !document.getElementById('auth-modal').classList.contains('hidden')
+          || !document.getElementById('motto-modal').classList.contains('hidden')
+          || !document.getElementById('confirm-modal').classList.contains('hidden');
+        if (modalOpen) return;
+
+        const key = e.key.toLowerCase();
+        if (key === 'r') {
+          e.preventDefault();
+          speakCurrentWord();
+          return;
+        }
+        if ((key === 'enter' || key === ' ') && state.quiz.answered) {
+          e.preventDefault();
+          advanceQuestion();
+          return;
+        }
+        const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+        if (key in keyMap && !state.quiz.answered) {
+          const btns = document.querySelectorAll('#options-container .opt-btn');
+          const target = btns[keyMap[key]];
+          if (target && !target.disabled) {
+            e.preventDefault();
+            target.click();
+          }
+        }
+      });
+    }
+
+    // ==========================================
+    // 9. 結算畫面、分數滾動與時機一「恭喜第 X 名」彈窗
+    // ==========================================
+    async function finishQuiz() {
+      const q = state.quiz;
+      const elapsed = Number(((Date.now() - q.startTime) / 1000).toFixed(1));
+      const total = q.list.length;
+      const finalScore = Math.round((q.correctCount / total) * 100);
+      stopQuizRuntime();
+
+      switchView('result');
+
+      // 人味評語與圖片
+      const titleEl = document.getElementById('res-title');
+      const imgEl = document.getElementById('res-grade-img');
+      let imgSrc = SCORE_IMAGES.under60;
+      if (finalScore >= 90) {
+        titleEl.textContent = '單字底子很穩，這輪幾乎沒漏洞';
+        imgSrc = SCORE_IMAGES.s90;
+      } else if (finalScore >= 75) {
+        titleEl.textContent = '手感不錯，再把幾題錯的收乾淨';
+        imgSrc = SCORE_IMAGES.s70;
+      } else if (finalScore >= 60) {
+        titleEl.textContent = '剛好過關，錯題本記得回頭翻一下';
+        imgSrc = SCORE_IMAGES.s60;
+      } else {
+        titleEl.textContent = '這回有點硬，先從錯題開始補洞';
+        imgSrc = SCORE_IMAGES.under60;
+      }
+
+      imgEl.classList.remove('hidden');
+      imgEl.onerror = () => imgEl.classList.add('hidden');
+      imgEl.src = imgSrc;
+
+      document.getElementById('res-subtitle').textContent = q.isWrongReview
+        ? '雲端錯題本複習'
+        : `${bankFullLabel(q.bank)} · ${modeFullLabel(q.mode)}${q.bank === 'textbook' ? `（第 ${q.scope} 冊）` : ''}`;
+
+      animateScoreNumber(document.getElementById('res-score'), finalScore);
+      document.getElementById('res-correct').textContent = `${q.correctCount} / ${total}`;
+      document.getElementById('res-time').textContent = formatTime(elapsed);
+      document.getElementById('res-rank-badge').textContent = '';
+      document.getElementById('res-cheat-warning').classList.add('hidden');
+
+      renderResultWrongList(q.wrongDetailForResult);
+
+      const uploadEl = document.getElementById('res-upload-status');
+      if (!state.user || !state.token) {
+        uploadEl.textContent = '訪客練習（未同步雲端）';
+        return;
+      }
+
+      uploadEl.textContent = '寫入雲端紀錄中...';
+      try {
+        const data = await postGAS({
+          action: 'submitQuiz',
+          username: state.user.username,
+          token: state.token,
+          bank: q.bank,
+          mode: q.mode,
+          scope: q.scope,
+          questionCount: total,
+          correctCount: q.correctCount,
+          duration: elapsed,
+          ranked: q.ranked,
+          wrongItems: q.wrongItems,
+          masteredKeys: q.masteredKeys
+        });
+
+        state.user = data.user || state.user;
+        state.leaderboards = data.leaderboards || state.leaderboards;
+        state.records = data.records || state.records;
+        state.wrongWords = data.wrongWords || state.wrongWords;
+        renderAuthHeader();
+
+        if (data.cheatWarning) {
+          document.getElementById('res-cheat-text').textContent = data.cheatWarning;
+          document.getElementById('res-cheat-warning').classList.remove('hidden');
+          uploadEl.textContent = '已存檔（未列入榜單）';
+        } else if (q.ranked && data.myRank) {
+          uploadEl.textContent = '已登錄雲端排行榜';
+          document.getElementById('res-rank-badge').textContent = `目前第 ${data.myRank} 名${data.isNewBest ? ' · 刷新個人最佳' : ''}`;
+        } else {
+          uploadEl.textContent = '紀錄與錯題已同步';
+        }
+
+        // 時機一：進入前三名立即跳出「恭喜登上第 X 名！」與宣言設定彈窗
+        if (data.isTop3 && data.myRank <= 3) {
+          openTop3MottoModal(data.myRank, getBoardLabel(data.boardKey));
+        }
+      } catch (err) {
+        uploadEl.textContent = '雲端寫入失敗';
+        showToast('成績同步失敗：' + err.message, 'error');
+      }
+    }
+
+    function animateScoreNumber(el, target) {
+      let current = 0;
+      const step = Math.max(1, Math.ceil(target / 18));
+      const timer = setInterval(() => {
+        current = Math.min(target, current + step);
+        el.textContent = current;
+        if (current >= target) clearInterval(timer);
+      }, 24);
+    }
+
+    function renderResultWrongList(list) {
+      const titleEl = document.getElementById('res-wrong-title');
+      const container = document.getElementById('res-wrong-list');
+
+      if (!list || list.length === 0) {
+        titleEl.textContent = '本次全對，沒有錯題';
+        container.innerHTML = '<div style="padding:18px; text-align:center; color:var(--correct); background:var(--correct-bg); border-radius:var(--radius-sm); font-size:14px;">這輪一題都沒失誤，保持這個節奏。</div>';
+        return;
+      }
+
+      titleEl.textContent = `本次錯題訂正（共 ${list.length} 題）`;
+      container.innerHTML = list.map((item, idx) => `
+        <div class="wrong-card">
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+              <span class="mono" style="font-size:12px; color:var(--ink-muted);">${String(idx + 1).padStart(2, '0')}</span>
+              <span class="wrong-word-title">${escapeHtml(item.prompt)}</span>
+              ${item.pos ? `<span class="pos-badge">${escapeHtml(item.pos)}</span>` : ''}
+            </div>
+            <div>
+              <span class="wrong-strike">你選：${escapeHtml(item.userAnswer)}</span>
+              <span class="wrong-right">正解：${escapeHtml(item.correctAnswer)}</span>
+            </div>
+            ${item.explain ? `<div style="margin-top:5px; font-size:12.5px; color:var(--ink-secondary);">${escapeHtml(item.explain)}</div>` : ''}
+          </div>
+          ${item.speakWord ? `
+            <button class="icon-btn" onclick="speakText('${escapeAttr(item.speakWord)}')" title="聽發音">
+              <svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            </button>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // 10. 頒獎台宣言（時機一彈窗 ＋ 帳號頁修改，每日限一次）
+    // ==========================================
+    function openTop3MottoModal(rank, boardLabel) {
+      document.getElementById('motto-modal-title').textContent = `恭喜登上第 ${rank} 名！`;
+      document.getElementById('motto-modal-desc').textContent = `你在「${boardLabel}」站上頒獎台了。前 3 名的頭頂會顯示你的專屬宣言氣泡（限 15 字，每日可改一次）。`;
+      document.getElementById('modal-motto-error').textContent = '';
+
+      const editable = document.getElementById('motto-modal-editable');
+      const locked = document.getElementById('motto-modal-locked');
+
+      if (state.user && state.user.canEditMottoToday) {
+        editable.classList.remove('hidden');
+        locked.classList.add('hidden');
+        const input = document.getElementById('modal-motto-input');
+        input.value = state.user.motto || '';
+        updateCharCount('modal-motto-input', 'modal-motto-count', 15);
+      } else {
+        editable.classList.add('hidden');
+        locked.classList.remove('hidden');
+      }
+
+      document.getElementById('motto-modal').classList.remove('hidden');
+    }
+
+    function closeMottoModal() {
+      document.getElementById('motto-modal').classList.add('hidden');
+    }
+
+    async function saveMottoFromModal() {
+      const input = document.getElementById('modal-motto-input');
+      const errEl = document.getElementById('modal-motto-error');
+      const btn = document.getElementById('modal-motto-save');
+      errEl.textContent = '';
+      btn.disabled = true;
+      btn.textContent = '更新中...';
+
+      try {
+        await submitMottoUpdate(input.value);
+        closeMottoModal();
+        showToast('宣言已放上頒獎台！');
+      } catch (err) {
+        errEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '放上頒獎台';
+      }
+    }
+
+    async function saveMottoFromAccount() {
+      const input = document.getElementById('acc-motto-input');
+      const btn = document.getElementById('acc-motto-save-btn');
+      btn.disabled = true;
+      btn.textContent = '儲存中...';
+
+      try {
+        await submitMottoUpdate(input.value);
+        renderAccountPage();
+        showToast('頒獎台宣言已更新（今日額度已使用）');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '儲存宣言';
+      }
+    }
+
+    async function submitMottoUpdate(mottoText) {
+      const data = await postGAS({
+        action: 'updateMotto',
+        username: state.user.username,
+        token: state.token,
+        motto: mottoText
+      });
+      state.user = data.user;
+      state.leaderboards = data.leaderboards || state.leaderboards;
+      localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify({
+        username: state.user.username,
+        token: state.token,
+        user: state.user
+      }));
+      renderHomeStats();
+      renderHomePodium();
+      renderFullLeaderboard();
+    }
+
+    function updateCharCount(inputId, countId, maxLen) {
+      const len = Array.from(document.getElementById(inputId).value).length;
+      document.getElementById(countId).textContent = `${len} / ${maxLen}`;
+    }
+
+    // ==========================================
+    // 11. 雲端錯題本、個人學習紀錄與帳號頁渲染
+    // ==========================================
+    function setWrongFilter(filter) {
+      state.wrongFilter = filter;
+      document.querySelectorAll('.pill-btn[data-wfilter]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.wfilter === filter);
+      });
+      renderWrongBook();
+    }
+
+    function getFilteredWrongWords() {
+      if (state.wrongFilter === 'all') return state.wrongWords;
+      return state.wrongWords.filter(w => w.bank === state.wrongFilter);
+    }
+
+    function renderWrongBook() {
+      const container = document.getElementById('wrong-book-list');
+      const quizBtn = document.getElementById('start-wrong-quiz-btn');
+
+      if (!state.user) {
+        quizBtn.disabled = true;
+        container.innerHTML = '<div style="text-align:center; padding:32px 16px; color:var(--ink-secondary);">登入帳號後，測驗答錯的單字會自動收錄到這裡。<br><br><button class="btn btn-primary btn-sm" onclick="openAuthModal(\'login\')">前往登入</button></div>';
+        return;
+      }
+
+      const list = getFilteredWrongWords();
+      quizBtn.disabled = list.length === 0;
+
+      if (list.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:32px 16px; color:var(--ink-muted);">此分類目前沒有待複習錯題，做得很好。</div>';
+        return;
+      }
+
+      container.innerHTML = list.map(w => `
+        <div class="wrong-card">
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+              <span class="notice-tag">${bankShortLabel(w.bank)}</span>
+              <span class="wrong-word-title">${escapeHtml(w.word)}</span>
+              ${w.pos ? `<span class="pos-badge">${escapeHtml(w.pos)}</span>` : ''}
+            </div>
+            <div class="wrong-right">${escapeHtml(w.meaning)}</div>
+            ${w.extra ? `<div style="margin-top:4px; font-size:12.5px; color:var(--ink-secondary);">${escapeHtml(w.extra)}</div>` : ''}
+            <div class="mono" style="margin-top:6px; font-size:11.5px; color:var(--ink-muted);">
+              累計錯 ${w.wrongCount} 次 · 連對進度 ${w.correctStreak}/2
+            </div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="icon-btn" onclick="speakText('${escapeAttr(w.bank === 'confusable' ? w.meaning : w.word)}')" title="朗讀發音">
+              <svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            </button>
+            <button class="icon-btn" onclick="removeWrongItem('${escapeAttr(w.itemKey)}')" title="手動移出錯題本">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function removeWrongItem(itemKey) {
+      const ok = await showConfirm('移出錯題本？', '確定這個單字已經背熟，要從錯題本移除嗎？');
+      if (!ok) return;
+      try {
+        const data = await postGAS({
+          action: 'removeWrongWord',
+          username: state.user.username,
+          token: state.token,
+          itemKey
+        });
+        state.wrongWords = data.wrongWords || [];
+        renderAuthHeader();
+        renderWrongBook();
+        renderHomeStats();
+        showToast('已從錯題本移出');
+      } catch (err) {
+        showToast('移除失敗：' + err.message, 'error');
+      }
+    }
+
+    function renderRecordsPage() {
+      const summaryEl = document.getElementById('records-summary-grid');
+      const tbody = document.getElementById('records-table-body');
+
+      if (!state.user) {
+        summaryEl.innerHTML = '';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:32px; color:var(--ink-secondary);">請先登入以檢視個人歷次學習紀錄。<br><br><button class="btn btn-primary btn-sm" onclick="openAuthModal(\'login\')">前往登入</button></td></tr>';
+        return;
+      }
+
+      const recs = state.records || [];
+      const bankStats = ['gsat', 'textbook', 'confusable'].map(b => {
+        const sub = recs.filter(r => r.bank === b);
+        const avg = sub.length > 0 ? Math.round(sub.reduce((s, r) => s + r.score, 0) / sub.length) : null;
+        return { label: bankFullLabel(b), count: sub.length, avg };
+      });
+      const rankedCount = recs.filter(r => r.ranked).length;
+
+      summaryEl.innerHTML = bankStats.map(s => `
+        <div class="stat-card">
+          <div class="stat-label"><span>${s.label}</span></div>
+          <div class="stat-value">${s.avg !== null ? s.avg + ' 分' : '—'}</div>
+          <div class="stat-hint">平均成績（共 ${s.count} 回）</div>
+        </div>
+      `).join('') + `
+        <div class="stat-card">
+          <div class="stat-label"><span>正式衝榜</span></div>
+          <div class="stat-value">${rankedCount}</div>
+          <div class="stat-hint">總測驗 ${recs.length} 回</div>
+        </div>
+      `;
+
+      if (recs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:28px; color:var(--ink-muted);">目前還沒有作答紀錄，先去刷第一回吧！</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = recs.map(r => `
+        <tr>
+          <td class="mono" style="font-size:12.5px; color:var(--ink-secondary); white-space:nowrap;">${escapeHtml(r.timestamp)}</td>
+          <td>${bankShortLabel(r.bank)} · ${modeFullLabel(r.mode)}</td>
+          <td class="mono" style="font-size:12.5px;">${escapeHtml(formatScope(r.bank, r.scope))}</td>
+          <td class="mono"><strong>${r.score}</strong> <span style="font-size:11.5px; color:var(--ink-muted);">(${r.correctCount}/${r.questionCount})</span></td>
+          <td class="mono" style="white-space:nowrap;">${formatTime(r.duration)}</td>
+          <td><span class="notice-tag" style="${r.ranked ? 'background:var(--highlight); color:var(--highlight-ink);' : ''}">${r.ranked ? '正式榜' : '練習'}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAccountPage() {
+      const guest = document.getElementById('account-guest-panel');
+      const member = document.getElementById('account-member-panel');
+      if (!state.user) {
+        guest.classList.remove('hidden');
+        member.classList.add('hidden');
+        return;
+      }
+
+      guest.classList.add('hidden');
+      member.classList.remove('hidden');
+
+      document.getElementById('acc-nickname').textContent = state.user.nickname;
+      document.getElementById('acc-username').textContent = '@' + state.user.username;
+
+      const mottoInput = document.getElementById('acc-motto-input');
+      const mottoBtn = document.getElementById('acc-motto-save-btn');
+      const mottoStatus = document.getElementById('acc-motto-status');
+
+      mottoInput.value = state.user.motto || '';
+      updateCharCount('acc-motto-input', 'acc-motto-count', 15);
+
+      if (state.user.muteMotto) {
+        mottoInput.disabled = true;
+        mottoBtn.disabled = true;
+        mottoStatus.textContent = '此帳號的頒獎台宣言功能已被管理員停用';
+      } else if (!state.user.canEditMottoToday) {
+        mottoInput.disabled = true;
+        mottoBtn.disabled = true;
+        mottoStatus.textContent = `今日（${state.user.mottoUpdatedDate}）已修改過一次，明天可再修改`;
+      } else {
+        mottoInput.disabled = false;
+        mottoBtn.disabled = false;
+        mottoStatus.textContent = '今日尚可修改一次（限 15 字）';
+      }
+
+      applyPrefsToUI();
+    }
+
+    // ==========================================
+    // 12. 通用 UI 工具（Toast / Confirm / 跳脫 / Fisher-Yates 洗牌）
+    // ==========================================
+    function showToast(message, type) {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      div.className = 'toast' + (type === 'error' ? ' toast-error' : (type === 'warn' ? ' toast-warn' : ''));
+      div.textContent = message;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transition = 'opacity 0.25s';
+        setTimeout(() => div.remove(), 260);
+      }, 3200);
+    }
+
+    function showConfirm(title, message) {
+      return new Promise(resolve => {
+        state.confirmResolver = resolve;
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      });
+    }
+
+    function resolveConfirm(result) {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      if (state.confirmResolver) {
+        const fn = state.confirmResolver;
+        state.confirmResolver = null;
+        fn(result);
+      }
+    }
+
+    // 標準 Fisher-Yates 均勻洗牌演算法
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    function formatTime(sec) {
+      const n = Number(sec);
+      if (isNaN(n) || n < 0 || n >= 9999) return '—';
+      const rounded = Math.round(n);
+      if (rounded < 60) return `${rounded} 秒`;
+      const m = Math.floor(rounded / 60);
+      const s = rounded % 60;
+      return `${m}分${String(s).padStart(2, '0')}秒`;
+    }
+
+    function bankShortLabel(bank) {
+      return { gsat: '學測', textbook: '課本', confusable: '辨析' }[bank] || bank;
+    }
+
+    function bankFullLabel(bank) {
+      return { gsat: '學測單字複習', textbook: '課本單字複習', confusable: '相近字詞辨析' }[bank] || bank;
+    }
+
+    function modeShortLabel(mode) {
+      return { en2zh: 'EN→ZH', zh2en: 'ZH→EN', confusable: '辨析', wrong_review: '錯題本' }[mode] || mode;
+    }
+
+    function modeFullLabel(mode) {
+      return { en2zh: '看英選中', zh2en: '看中選英', confusable: '句意辨析', wrong_review: '錯題本複習' }[mode] || mode;
+    }
+
+    function formatScope(bank, scope) {
+      if (scope === '錯題本複習') return '錯題本';
+      if (bank === 'textbook') return scope === '1,2,3,4,5' ? '全五冊' : `第 ${scope} 冊`;
+      if (bank === 'confusable') return '辨析題庫';
+      return '全範圍';
+    }
+  </script>
+</body>
+</html>
