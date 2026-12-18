@@ -1326,6 +1326,44 @@
       }
       .toast-container { bottom: 72px; right: 12px; left: 12px; max-width: none; }
     }
+  /* 全螢幕連線鎖定視窗 */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(20, 18, 15, 0.54);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.22s ease;
+    }
+    .loading-overlay.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .loading-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-modal);
+    }
+    .paper-spinner {
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      border: 2.5px solid var(--border-hair);
+      border-top-color: var(--accent);
+      animation: paperSpin 0.8s linear infinite;
+    }
+    @keyframes paperSpin {
+      to { transform: rotate(360deg); }
+    }
   </style>
 </head>
 <body>
@@ -1932,6 +1970,18 @@
   </div>
 
   <!-- Toast 通知容器 -->
+  <!-- 全螢幕連線題庫鎖定視窗 -->
+  <div id="loading-overlay" class="loading-overlay" role="dialog" aria-modal="true" aria-labelledby="loading-title">
+    <div class="loading-card">
+      <div id="loading-spinner" class="paper-spinner"></div>
+      <h3 id="loading-title" style="margin:0 0 6px; font-size:16.5px; color:var(--ink-primary);">正在連線雲端題庫</h3>
+      <p id="loading-desc" style="margin:0; font-size:13px; color:var(--ink-secondary);">同步單字資料與最新排行榜，請稍候...</p>
+      <div id="loading-actions" class="hidden" style="margin-top:18px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="bootstrapFromCloud()">重新連線</button>
+        <button id="loading-offline-btn" class="btn btn-sm hidden" onclick="hideLoadingOverlay()">使用快取進入</button>
+      </div>
+    </div>
+  </div>
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
  <script>
