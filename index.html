@@ -1416,10 +1416,11 @@
 
   <!-- 主內容區 -->
   <main class="container">
-    <!-- 試算表動態公告列 -->
+    <!-- 試算表動態公告列（含考前倒數） -->
     <div id="notice-bar" class="notice-bar hidden">
-      <div class="notice-left">
-        <span class="notice-tag">NOTICE</span>
+      <div class="notice-left" style="flex-wrap:wrap;">
+        <span id="notice-countdown" class="notice-tag hidden" style="background:var(--highlight); color:var(--highlight-ink);"></span>
+        <span id="notice-tag-label" class="notice-tag hidden">NOTICE</span>
         <span id="notice-text"></span>
       </div>
       <button class="btn-ghost btn-sm" onclick="dismissNotice()" aria-label="關閉公告">
@@ -2027,6 +2028,10 @@
       token: '',
       today: '',
       announcement: '',
+      examTitle: '',
+      examDate: '',
+      maintenance: false,
+      maintenanceMsg: '',
       vocab: { gsat: [], textbook: [], confusable: [] },
       leaderboards: {},
       records: [],
@@ -2143,6 +2148,23 @@ let loadingHideTimer = null;
       document.getElementById('loading-desc').textContent = message;
       document.getElementById('loading-actions').classList.remove('hidden');
       document.getElementById('loading-offline-btn').classList.toggle('hidden', !allowOffline);
+      const retryBtn = overlay.querySelector('#loading-actions .btn-primary');
+      if (retryBtn) retryBtn.textContent = '重新連線';
+    }
+
+    function showMaintenanceOverlay(message) {
+      clearTimeout(loadingHideTimer);
+      const overlay = document.getElementById('loading-overlay');
+      if (!overlay) return;
+      document.getElementById('loading-spinner').classList.add('hidden');
+      document.getElementById('loading-title').textContent = '系統維護中';
+      document.getElementById('loading-desc').textContent = message || '題庫正在更新調整，請稍後再試。';
+      document.getElementById('loading-actions').classList.remove('hidden');
+      document.getElementById('loading-offline-btn').classList.add('hidden');
+      const retryBtn = overlay.querySelector('#loading-actions .btn-primary');
+      if (retryBtn) retryBtn.textContent = '重新檢查狀態';
+      overlay.classList.remove('hidden', 'fade-out');
+      document.body.style.overflow = 'hidden';
     }
 
     function hideLoadingOverlay() {
@@ -2176,10 +2198,20 @@ let loadingHideTimer = null;
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || '載入失敗');
 
+        const cfg = data.config || {};
         state.today = data.today || '';
         state.vocab = data.vocab || { gsat: [], textbook: [], confusable: [] };
         state.leaderboards = data.leaderboards || {};
-        state.announcement = (data.config && data.config.announcement) || '';
+        state.announcement = cfg.announcement || '';
+        state.examTitle = cfg.examTitle || '';
+        state.examDate = cfg.examDate || '';
+        state.maintenance = Boolean(cfg.maintenance);
+        state.maintenanceMsg = cfg.maintenanceMsg || '';
+
+        if (state.maintenance) {
+          showMaintenanceOverlay(state.maintenanceMsg);
+          return;
+        }
 
         try {
           localStorage.setItem(STORAGE_KEYS.VOCAB, JSON.stringify(state.vocab));
@@ -2254,27 +2286,67 @@ let loadingHideTimer = null;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function parseYmdToUtcMs(str) {
+      const m = String(str || '').trim().replace(/\//g, '-').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (!m) return null;
+      return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    }
+
+    function getCountdownLabel() {
+      const targetMs = parseYmdToUtcMs(state.examDate);
+      if (targetMs === null) return '';
+
+      let todayMs = parseYmdToUtcMs(state.today);
+      if (todayMs === null) {
+        const now = new Date();
+        todayMs = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      }
+
+      const daysLeft = Math.round((targetMs - todayMs) / 86400000);
+      if (daysLeft < 0) return '';
+
+      const title = (state.examTitle || '考試').trim();
+      if (daysLeft === 0) return `${title} · 就是今天`;
+      return `距離${title}剩 ${daysLeft} 天`;
+    }
+
+    function getNoticeSignature() {
+      return `${getCountdownLabel()}|${(state.announcement || '').trim()}`;
+    }
+
     function renderNotice() {
       const bar = document.getElementById('notice-bar');
-      const text = (state.announcement || '').trim();
-      if (!text) {
+      const countdownEl = document.getElementById('notice-countdown');
+      const tagEl = document.getElementById('notice-tag-label');
+      const textEl = document.getElementById('notice-text');
+
+      const countdownText = getCountdownLabel();
+      const noticeText = (state.announcement || '').trim();
+
+      if (!countdownText && !noticeText) {
         bar.classList.add('hidden');
         return;
       }
-      const dismissed = sessionStorage.getItem(STORAGE_KEYS.NOTICE_DISMISSED);
-      if (dismissed === text) {
+
+      const sig = getNoticeSignature();
+      if (sessionStorage.getItem(STORAGE_KEYS.NOTICE_DISMISSED) === sig) {
         bar.classList.add('hidden');
         return;
       }
-      document.getElementById('notice-text').textContent = text;
+
+      countdownEl.textContent = countdownText;
+      countdownEl.classList.toggle('hidden', !countdownText);
+
+      tagEl.classList.toggle('hidden', !noticeText);
+      textEl.textContent = noticeText;
+
       bar.classList.remove('hidden');
     }
 
     function dismissNotice() {
-      sessionStorage.setItem(STORAGE_KEYS.NOTICE_DISMISSED, (state.announcement || '').trim());
+      sessionStorage.setItem(STORAGE_KEYS.NOTICE_DISMISSED, getNoticeSignature());
       document.getElementById('notice-bar').classList.add('hidden');
     }
-
     // ==========================================
     // 5. 帳號註冊、登入、登出與雲端偏好同步
     // ==========================================
