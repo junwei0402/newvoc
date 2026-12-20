@@ -2707,25 +2707,10 @@ function getFilteredPool() {
     }
 
 function updateSetupUI() {
-      const bank = state.selectedBank;
-      const isTextbook = bank === 'textbook';
-      const isConfusable = (item.bank === 'confusable');
-const wordForBook = isConfusable
-  ? (item.groupLabel || item.correctAnswer)
-  : (item.wordOriginal || item.speakWord);
-const meaningForBook = isConfusable
-  ? (item.groupMeaningSummary || item.correctAnswer)
-  : (item.meaningOriginal || item.correctAnswer);
+  const bank = state.selectedBank;
+  const isTextbook = bank === 'textbook';
+  const isConfusable = bank === 'confusable';
 
-q.wrongItems.push({
-  bank: item.bank,
-  itemKey: item.itemKey,
-  word: wordForBook,
-  pos: item.type === 'vocab' ? item.pos : '',
-  meaning: meaningForBook,
-  extra: item.explain || '',
-  lastSubKey: item.subKey || ''
-});
       document.getElementById('textbook-vol-panel').classList.toggle('hidden', !isTextbook);
       document.getElementById('mode-section').classList.remove('hidden');
 
@@ -3370,8 +3355,13 @@ function pickConfusableItemForGroup(groupObj, preferredType, avoidSubKey) {
           }
         });
 
-        const wordForBook = item.type === 'confusable' ? (item.pos || item.correctAnswer) : (item.wordOriginal || item.speakWord);
-        const meaningForBook = item.type === 'confusable' ? item.correctAnswer : (item.meaningOriginal || item.correctAnswer);
+const isConfusable = (item.bank === 'confusable');
+        const wordForBook = isConfusable
+          ? (item.groupLabel || item.correctAnswer)
+          : (item.wordOriginal || item.speakWord);
+        const meaningForBook = isConfusable
+          ? (item.groupMeaningSummary || item.correctAnswer)
+          : (item.meaningOriginal || item.correctAnswer);
 
         q.wrongItems.push({
           bank: item.bank,
@@ -3379,7 +3369,8 @@ function pickConfusableItemForGroup(groupObj, preferredType, avoidSubKey) {
           word: wordForBook,
           pos: item.type === 'vocab' ? item.pos : '',
           meaning: meaningForBook,
-          extra: item.explain || ''
+          extra: item.explain || '',
+          lastSubKey: item.subKey || ''
         });
 
         q.wrongDetailForResult.push({
