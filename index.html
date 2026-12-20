@@ -1712,7 +1712,8 @@
           <button class="pill-btn" data-bkey="gsat_zh2en" onclick="selectLeaderboardTab('gsat_zh2en')">學測 · 中選英</button>
           <button class="pill-btn" data-bkey="textbook_en2zh" onclick="selectLeaderboardTab('textbook_en2zh')">課本 · 英選中</button>
           <button class="pill-btn" data-bkey="textbook_zh2en" onclick="selectLeaderboardTab('textbook_zh2en')">課本 · 中選英</button>
-          <button class="pill-btn" data-bkey="confusable" onclick="selectLeaderboardTab('confusable')">相近字詞辨析</button>
+          <button class="pill-btn" data-bkey="confusable_en2zh" onclick="selectLeaderboardTab('confusable_en2zh')">相近字詞 · 英選中</button>
+          <button class="pill-btn" data-bkey="confusable" onclick="selectLeaderboardTab('confusable')">相近字詞 · 句意填空</button>
         </div>
 
         <!-- 前三名頒獎台 -->
@@ -2042,6 +2043,7 @@
       selectedBank: 'gsat',
       selectedVols: ['1', '2', '3', '4', '5'],
       selectedMode: 'en2zh',
+      selectedConfusableMode: 'en2zh',
       selectedSize: 'rank', // 'rank' | 'quick'
       activeLeaderboardKey: 'gsat_en2zh',
       wrongFilter: 'all',
@@ -2059,6 +2061,7 @@
         correctCount: 0,
         wrongItems: [],
         masteredKeys: [],
+        seenSubKeys: [],
         wrongDetailForResult: [],
         answered: false,
         startTime: 0,
@@ -2545,23 +2548,83 @@ let loadingHideTimer = null;
     function getTotalVocabCount() {
       return state.vocab.gsat.length + state.vocab.textbook.length + state.vocab.confusable.length;
     }
-
-    function updateVocabCountsUI(isCache) {
-      document.getElementById('count-gsat').textContent = `${state.vocab.gsat.length} 題`;
-      document.getElementById('count-textbook').textContent = `${state.vocab.textbook.length} 題 · 1–5 冊`;
-      document.getElementById('count-confusable').textContent = `${state.vocab.confusable.length} 題 · 辨析`;
-
-      const total = getTotalVocabCount();
-      const statusEl = document.getElementById('vocab-status');
-      statusEl.textContent = total > 0
-        ? (isCache ? `快取就緒（更新中）` : `題庫已同步 · 共 ${total} 題`)
-        : '尚無題庫資料';
-
-      updateSetupUI();
+    function normalizeGroupKey(str) {
+      return String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
     }
 
-    function selectBank(bank) {
+    function getConfusableGroupId(row) {
+      const explicit = String(row.groupId || '').trim();
+      if (explicit) return explicit;
+      const byGroup = normalizeGroupKey(row.group);
+      if (byGroup) return byGroup;
+      return String(row.id || '');
+    }
+
+    function buildConfusableGroups(rows) {
+      const map = {};
+      (rows || []).forEach(r => {
+        const gid = getConfusableGroupId(r);
+        if (!gid) return;
+        if (!map[gid]) {
+          map[gid] = {
+            groupId: gid,
+            group: r.group || gid,
+            explain: '',
+            en2zhItems: [],
+            clozeItems: [],
+            allItems: []
+          };
+        }
+        const g = map[gid];
+        if (!g.explain && r.explain) g.explain = r.explain;
+        if (r.type === 'en2zh') {
+          g.en2zhItems.push(r);
+        } else {
+          g.clozeItems.push(r);
+        }
+        g.allItems.push(r);
+      });
+      return Object.values(map);
+    }
+
+    function getConfusableGroupCount() {
+      return buildConfusableGroups(state.vocab.confusable).length;
+    }
+
+    function stripParensForSpeech(text) {
+      return String(text || '')
+        .replace(/（[^）]*）/g, '')
+        .replace(/\([^)]*\)/g, '')
+        .replace(/\s*\/\s*/g, ', ')
+        .trim();
+    }
+    function updateVocabCountsUI(isCache) {
+          const groupCount = getConfusableGroupCount();
+          document.getElementById('count-gsat').textContent = `${state.vocab.gsat.length} 題`;
+          document.getElementById('count-textbook').textContent = `${state.vocab.textbook.length} 題 · 1–5 冊`;
+          document.getElementById('count-confusable').textContent = `${groupCount} 組 · 雙模式`;
+    
+          const wordTotal = state.vocab.gsat.length + state.vocab.textbook.length;
+          const statusEl = document.getElementById('vocab-status');
+          statusEl.textContent = (wordTotal + groupCount) > 0
+            ? (isCache ? `快取就緒（更新中）` : `題庫已同步 · ${wordTotal} 題＋${groupCount} 組辨析`)
+            : '尚無題庫資料';
+    
+          updateSetupUI();
+        }
+
+      function selectBank(bank) {
       state.selectedBank = bank;
+      if (bank === 'confusable') {
+        const groups = buildConfusableGroups(state.vocab.confusable);
+        const en2zhCount = groups.filter(g => g.en2zhItems.length > 0).length;
+        const clozeCount = groups.filter(g => g.clozeItems.length > 0).length;
+        if (state.selectedConfusableMode === 'en2zh' && en2zhCount === 0 && clozeCount > 0) {
+          state.selectedConfusableMode = 'confusable';
+        } else if (state.selectedConfusableMode === 'confusable' && clozeCount === 0 && en2zhCount > 0) {
+          state.selectedConfusableMode = 'en2zh';
+        }
+      }
       document.querySelectorAll('.bank-card').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.bank === bank);
       });
@@ -2593,11 +2656,24 @@ let loadingHideTimer = null;
       updateSetupUI();
     }
 
-    function selectMode(mode) {
-      state.selectedMode = mode;
-      document.querySelectorAll('.segment-btn[data-mode]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.mode === mode);
-      });
+function selectMode(mode) {
+      if (state.selectedBank === 'confusable') {
+        const target = (mode === 'en2zh') ? 'en2zh' : 'confusable';
+        const groups = buildConfusableGroups(state.vocab.confusable);
+        const en2zhCount = groups.filter(g => g.en2zhItems.length > 0).length;
+        const clozeCount = groups.filter(g => g.clozeItems.length > 0).length;
+        if (target === 'en2zh' && en2zhCount === 0) {
+          showToast('題庫尚未匯入看英選中辨析題', 'warn');
+          return;
+        }
+        if (target === 'confusable' && clozeCount === 0) {
+          showToast('題庫尚未匯入句意填空辨析題', 'warn');
+          return;
+        }
+        state.selectedConfusableMode = target;
+      } else {
+        state.selectedMode = mode;
+      }
       updateSetupUI();
       renderHomePodium();
     }
@@ -2610,9 +2686,15 @@ let loadingHideTimer = null;
       updateSetupUI();
     }
 
-    function getFilteredPool() {
+function getFilteredPool() {
       if (state.selectedBank === 'gsat') return state.vocab.gsat;
-      if (state.selectedBank === 'confusable') return state.vocab.confusable;
+      if (state.selectedBank === 'confusable') {
+        const groups = buildConfusableGroups(state.vocab.confusable);
+        if (state.selectedConfusableMode === 'en2zh') {
+          return groups.filter(g => g.en2zhItems.length > 0);
+        }
+        return groups.filter(g => g.clozeItems.length > 0);
+      }
       return state.vocab.textbook.filter(item => state.selectedVols.includes(String(item.vol)));
     }
 
@@ -2624,13 +2706,46 @@ let loadingHideTimer = null;
       return pool.length >= minNeed;
     }
 
-    function updateSetupUI() {
+function updateSetupUI() {
       const bank = state.selectedBank;
       const isTextbook = bank === 'textbook';
-      const isConfusable = bank === 'confusable';
+      const isConfusable = (item.bank === 'confusable');
+const wordForBook = isConfusable
+  ? (item.groupLabel || item.correctAnswer)
+  : (item.wordOriginal || item.speakWord);
+const meaningForBook = isConfusable
+  ? (item.groupMeaningSummary || item.correctAnswer)
+  : (item.meaningOriginal || item.correctAnswer);
 
+q.wrongItems.push({
+  bank: item.bank,
+  itemKey: item.itemKey,
+  word: wordForBook,
+  pos: item.type === 'vocab' ? item.pos : '',
+  meaning: meaningForBook,
+  extra: item.explain || '',
+  lastSubKey: item.subKey || ''
+});
       document.getElementById('textbook-vol-panel').classList.toggle('hidden', !isTextbook);
-      document.getElementById('mode-section').classList.toggle('hidden', isConfusable);
+      document.getElementById('mode-section').classList.remove('hidden');
+
+      const btn1 = document.querySelector('#mode-section .segment-btn:nth-child(1)');
+      const btn2 = document.querySelector('#mode-section .segment-btn:nth-child(2)');
+      if (isConfusable) {
+        btn1.querySelector('.segment-title').textContent = '看英選中（詞義辨析）';
+        btn1.querySelector('.segment-desc').textContent = '出題顯示易混淆字，從中文選項選出正確字義';
+        btn2.querySelector('.segment-title').textContent = '句意填空（語境辨析）';
+        btn2.querySelector('.segment-desc').textContent = '依英文句子上下文選出最貼切的字詞';
+        btn1.classList.toggle('active', state.selectedConfusableMode === 'en2zh');
+        btn2.classList.toggle('active', state.selectedConfusableMode === 'confusable');
+      } else {
+        btn1.querySelector('.segment-title').textContent = '看英文 選中文';
+        btn1.querySelector('.segment-desc').textContent = '出題自動朗讀英文，訓練閱讀反應';
+        btn2.querySelector('.segment-title').textContent = '看中文 選英文';
+        btn2.querySelector('.segment-desc').textContent = '作答後朗讀正解，強化拼字辨識';
+        btn1.classList.toggle('active', state.selectedMode === 'en2zh');
+        btn2.classList.toggle('active', state.selectedMode === 'zh2en');
+      }
 
       // 更新分冊膠囊狀態
       document.querySelectorAll('.pill-btn[data-vol]').forEach(btn => {
@@ -2639,12 +2754,13 @@ let loadingHideTimer = null;
       document.getElementById('pill-vol-all').classList.toggle('active', state.selectedVols.length === 5);
 
       const pool = getFilteredPool();
+      const unitLabel = isConfusable ? '組' : '題';
       document.getElementById('vol-selected-count').textContent = `範圍內 ${pool.length} 題`;
 
       const rankCount = RANK_QUOTA[bank];
       const quickCount = QUICK_QUOTA[bank];
-      document.getElementById('size-rank-title').textContent = `正式衝榜（${rankCount} 題）`;
-      document.getElementById('size-quick-title').textContent = `快速刷題（${quickCount} 題）`;
+      document.getElementById('size-rank-title').textContent = `正式衝榜（${rankCount} ${unitLabel}）`;
+      document.getElementById('size-quick-title').textContent = `快速刷題（${quickCount} ${unitLabel}）`;
 
       const noteBox = document.getElementById('rank-rule-note');
       const noteText = document.getElementById('rank-rule-text');
@@ -2655,7 +2771,7 @@ let loadingHideTimer = null;
         noteText.textContent = '目前為訪客狀態：可直接練習，登入後才能登錄排行榜、保留雲端紀錄與使用頒獎台宣言。';
       } else if (canRank) {
         noteBox.classList.add('is-ranked');
-        noteText.textContent = `符合正式排行榜資格：測驗結束自動結算名次，前 3 名可於頒獎台顯示頭頂宣言。`;
+        noteText.textContent = '符合正式排行榜資格：測驗結束自動結算名次，前 3 名可於頒獎台顯示頭頂宣言。';
       } else {
         noteBox.classList.remove('is-ranked');
         if (state.selectedSize === 'quick') {
@@ -2663,7 +2779,7 @@ let loadingHideTimer = null;
         } else if (isTextbook && state.selectedVols.length < 5) {
           noteText.textContent = '分冊練習模式：勾選「全選五冊」即可開啟正式排行榜資格。';
         } else {
-          noteText.textContent = `目前該範圍題庫共 ${pool.length} 題（未達正式衝榜門檻 ${rankCount} 題），將以一般練習計分。`;
+          noteText.textContent = `目前該範圍題庫共 ${pool.length} ${unitLabel}（未達正式衝榜門檻 ${rankCount} ${unitLabel}），將以一般練習計分。`;
         }
       }
 
@@ -2672,11 +2788,13 @@ let loadingHideTimer = null;
       const minPlayable = isConfusable ? 1 : 4;
       if (pool.length < minPlayable) {
         startBtn.disabled = true;
-        startText.textContent = getTotalVocabCount() === 0 ? '題庫載入中...' : `所選範圍題數不足（需至少 ${minPlayable} 題）`;
+        startText.textContent = getTotalVocabCount() === 0
+          ? '題庫載入中...'
+          : `所選範圍${unitLabel}數不足（需至少 ${minPlayable} ${unitLabel}）`;
       } else {
         const actualCount = Math.min(state.selectedSize === 'rank' ? rankCount : quickCount, pool.length);
         startBtn.disabled = false;
-        startText.textContent = `開始測驗（共 ${actualCount} 題）`;
+        startText.textContent = `開始測驗（共 ${actualCount} ${unitLabel}）`;
       }
     }
 
@@ -2732,8 +2850,10 @@ let loadingHideTimer = null;
     // ==========================================
     // 7. 頒獎台（頭上迷你氣泡，限前三名）與完整排行榜
     // ==========================================
-    function getActiveBoardKeyFromSetup() {
-      if (state.selectedBank === 'confusable') return 'confusable';
+function getActiveBoardKeyFromSetup() {
+      if (state.selectedBank === 'confusable') {
+        return state.selectedConfusableMode === 'en2zh' ? 'confusable_en2zh' : 'confusable';
+      }
       return `${state.selectedBank}_${state.selectedMode}`;
     }
 
@@ -2743,7 +2863,8 @@ let loadingHideTimer = null;
         gsat_zh2en: '學測單字 · 看中選英',
         textbook_en2zh: '課本全五冊 · 看英選中',
         textbook_zh2en: '課本全五冊 · 看中選英',
-        confusable: '相近字詞辨析'
+        confusable_en2zh: '相近字詞 · 看英選中',
+        confusable: '相近字詞 · 句意填空'
       };
       return labels[bKey] || bKey;
     }
@@ -2880,20 +3001,110 @@ let loadingHideTimer = null;
     // ==========================================
     // 8. 測驗核心（三題庫＋錯題本＋發音防截斷＋快捷鍵）
     // ==========================================
+function pickConfusableItemForGroup(groupObj, preferredType, avoidSubKey) {
+      let candidates;
+      if (preferredType === 'en2zh') {
+        candidates = groupObj.en2zhItems;
+      } else if (preferredType === 'cloze') {
+        candidates = groupObj.clozeItems;
+      } else {
+        candidates = groupObj.allItems;
+      }
+      if (!candidates || candidates.length === 0) return null;
+
+      let pool = candidates;
+      if (avoidSubKey && candidates.length > 1) {
+        const filtered = candidates.filter(c => String(c.id) !== String(avoidSubKey));
+        if (filtered.length > 0) pool = filtered;
+      }
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function buildGroupSummary(groupObj) {
+      const en2zh = groupObj.en2zhItems || [];
+      if (en2zh.length > 0) {
+        const parts = [];
+        en2zh.forEach(c => {
+          const w = String(c.question || '').trim();
+          const a = String(c.answer || '').trim();
+          if (w && a) parts.push(`${w}: ${a}`);
+        });
+        if (parts.length > 0) return parts.join(' ｜ ');
+      }
+      const words = [...new Set((groupObj.allItems || []).map(c => c.answer).filter(Boolean))];
+      return words.join(' / ');
+    }
+
+    function makeConfusableQuestion(raw, groupObj, forcedItemKey) {
+      const gid = groupObj.groupId;
+      const itemKey = forcedItemKey || ('confusable_group::' + gid);
+      const isEn2Zh = (raw.type === 'en2zh');
+      const explainText = raw.explain || groupObj.explain || '';
+      const groupSummary = buildGroupSummary(groupObj);
+
+      return {
+        bank: 'confusable',
+        itemKey: itemKey,
+        subKey: String(raw.id || ''),
+        groupId: gid,
+        groupLabel: groupObj.group,
+        groupMeaningSummary: groupSummary,
+        type: isEn2Zh ? 'confusable_en2zh' : 'confusable',
+        direction: isEn2Zh ? 'en2zh' : 'confusable',
+        prompt: raw.question,
+        pos: '',
+        options: shuffle([...(raw.options || [])]),
+        correctAnswer: raw.answer,
+        speakWord: stripParensForSpeech(isEn2Zh ? raw.question : raw.answer),
+        explain: explainText,
+        eyebrow: `CONFUSABLE · ${groupObj.group}`
+      };
+    }
+
+    function resolveWrongGroupId(w) {
+      const key = String(w.itemKey || '');
+      if (key.startsWith('confusable_group::')) {
+        return key.slice('confusable_group::'.length);
+      }
+      if (key.startsWith('confusable::')) {
+        const oldId = key.slice('confusable::'.length);
+        const orig = (state.vocab.confusable || []).find(c => String(c.id) === oldId);
+        if (orig) return getConfusableGroupId(orig);
+      }
+      return normalizeGroupKey(w.word);
+    }
+
     function startQuiz() {
       const bank = state.selectedBank;
       const pool = getFilteredPool();
       const targetSize = state.selectedSize === 'rank' ? RANK_QUOTA[bank] : QUICK_QUOTA[bank];
       const count = Math.min(targetSize, pool.length);
 
-      if (bank === 'confusable' && pool.length < 1) return showToast('相近字詞辨析題庫目前為空', 'warn');
+      if (bank === 'confusable' && pool.length < 1) return showToast('所選模式的相近字詞題庫目前為空', 'warn');
       if (bank !== 'confusable' && pool.length < 4) return showToast('所選範圍單字不足 4 個，無法出題', 'warn');
 
       const sampled = shuffle([...pool]).slice(0, count);
-      const mode = bank === 'confusable' ? 'confusable' : state.selectedMode;
+      const mode = bank === 'confusable' ? state.selectedConfusableMode : state.selectedMode;
       const scope = bank === 'textbook'
         ? state.selectedVols.join(',')
-        : (bank === 'gsat' ? 'all' : 'confusable');
+        : (bank === 'gsat' ? 'all' : (mode === 'en2zh' ? 'en2zh' : 'cloze'));
+
+      let items;
+      if (bank === 'confusable') {
+        const preferredType = (mode === 'en2zh') ? 'en2zh' : 'cloze';
+        const wrongSubMap = {};
+        (state.wrongWords || []).forEach(w => {
+          if (w.bank === 'confusable' && w.lastSubKey) {
+            wrongSubMap[resolveWrongGroupId(w)] = String(w.lastSubKey);
+          }
+        });
+        items = sampled.map(groupObj => {
+          const picked = pickConfusableItemForGroup(groupObj, preferredType, wrongSubMap[groupObj.groupId] || '');
+          return picked ? makeConfusableQuestion(picked, groupObj) : null;
+        }).filter(Boolean);
+      } else {
+        items = sampled.map(raw => normalizeQuestionItem(bank, raw, mode));
+      }
 
       launchQuizSession({
         isWrongReview: false,
@@ -2901,7 +3112,7 @@ let loadingHideTimer = null;
         mode,
         scope,
         ranked: Boolean(state.user && isCurrentConfigRanked()),
-        items: sampled.map(raw => normalizeQuestionItem(bank, raw, mode))
+        items
       });
     }
 
@@ -2916,11 +3127,23 @@ let loadingHideTimer = null;
         return;
       }
 
+      const groupMap = {};
+      buildConfusableGroups(state.vocab.confusable).forEach(g => {
+        groupMap[g.groupId] = g;
+      });
+
       const quizItems = shuffle([...list]).slice(0, 30).map(w => {
         if (w.bank === 'confusable') {
-          const origId = w.itemKey.replace(/^confusable::/, '');
-          const orig = state.vocab.confusable.find(c => c.id === origId);
-          if (orig) return normalizeQuestionItem('confusable', orig, 'confusable', w.itemKey);
+          const gid = resolveWrongGroupId(w);
+          const groupObj = groupMap[gid];
+          if (groupObj) {
+            const picked = pickConfusableItemForGroup(groupObj, 'any', w.lastSubKey || '');
+            if (picked) {
+              const built = makeConfusableQuestion(picked, groupObj, w.itemKey);
+              built.eyebrow = `WRONG BOOK · ${groupObj.group} · 連對 ${w.correctStreak}/2`;
+              return built;
+            }
+          }
         }
         return {
           bank: w.bank,
@@ -3000,6 +3223,7 @@ let loadingHideTimer = null;
         correctCount: 0,
         wrongItems: [],
         masteredKeys: [],
+        seenSubKeys: [],
         wrongDetailForResult: [],
         answered: false,
         startTime: Date.now(),
@@ -3071,7 +3295,7 @@ let loadingHideTimer = null;
       // 發音按鈕控制
       q.currentSpeakText = item.speakWord || '';
       const speakBtn = document.getElementById('speak-btn');
-      const showSpeakBeforeAnswer = (item.type === 'vocab' && item.direction === 'en2zh');
+      const showSpeakBeforeAnswer = ((item.type === 'vocab' || item.type === 'confusable_en2zh') && item.direction === 'en2zh');
       speakBtn.classList.toggle('hidden', !showSpeakBeforeAnswer);
       if (showSpeakBeforeAnswer && state.prefs.autoSpeak) {
         speakText(q.currentSpeakText);
@@ -3099,7 +3323,7 @@ let loadingHideTimer = null;
     }
 
     function buildOptionsForItem(item) {
-      if (item.type === 'confusable') {
+      if (item.type === 'confusable' || item.type === 'confusable_en2zh') {
         return item.options;
       }
       const isEn2Zh = item.direction === 'en2zh';
@@ -3120,6 +3344,9 @@ let loadingHideTimer = null;
       const q = state.quiz;
       if (q.answered) return;
       q.answered = true;
+      if (item.bank === 'confusable' && item.subKey) {
+  q.seenSubKeys.push({ itemKey: item.itemKey, lastSubKey: item.subKey });
+}
 
       const allBtns = Array.from(document.querySelectorAll('#options-container .opt-btn'));
       allBtns.forEach(b => { b.disabled = true; });
@@ -3179,7 +3406,7 @@ let loadingHideTimer = null;
       const nextBtn = document.getElementById('next-q-btn');
       nextBtn.textContent = (q.index + 1 >= q.list.length) ? '查看結算' : '下一題';
 
-      if (!isCorrect || (item.type === 'confusable' && item.explain)) {
+    if (!isCorrect || (item.bank === 'confusable' && item.explain)) {
         explainBox.classList.remove('hidden');
         explainBox.classList.toggle('is-wrong', !isCorrect);
         if (item.explain) {
@@ -3355,7 +3582,8 @@ let loadingHideTimer = null;
           duration: elapsed,
           ranked: q.ranked,
           wrongItems: q.wrongItems,
-          masteredKeys: q.masteredKeys
+          masteredKeys: q.masteredKeys,
+          seenSubKeys: q.seenSubKeys
         });
 
         state.user = data.user || state.user;
@@ -3569,7 +3797,7 @@ let loadingHideTimer = null;
             </div>
           </div>
           <div style="display:flex; gap:6px;">
-            <button class="icon-btn" onclick="speakText('${escapeAttr(w.bank === 'confusable' ? w.meaning : w.word)}')" title="朗讀發音">
+            <button class="icon-btn" onclick="speakText('${escapeAttr(w.bank === 'confusable' ? stripParensForSpeech(w.word) : w.word)}')" title="朗讀發音">
               <svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
             </button>
             <button class="icon-btn" onclick="removeWrongItem('${escapeAttr(w.itemKey)}')" title="手動移出錯題本">
@@ -3762,18 +3990,22 @@ let loadingHideTimer = null;
       return { gsat: '學測單字複習', textbook: '課本單字複習', confusable: '相近字詞辨析' }[bank] || bank;
     }
 
-    function modeShortLabel(mode) {
-      return { en2zh: 'EN→ZH', zh2en: 'ZH→EN', confusable: '辨析', wrong_review: '錯題本' }[mode] || mode;
+function modeShortLabel(mode) {
+      return { en2zh: 'EN→ZH', zh2en: 'ZH→EN', confusable: '填空', wrong_review: '錯題本' }[mode] || mode;
     }
 
     function modeFullLabel(mode) {
-      return { en2zh: '看英選中', zh2en: '看中選英', confusable: '句意辨析', wrong_review: '錯題本複習' }[mode] || mode;
+      return { en2zh: '看英選中', zh2en: '看中選英', confusable: '句意填空', wrong_review: '錯題本複習' }[mode] || mode;
     }
 
     function formatScope(bank, scope) {
       if (scope === '錯題本複習') return '錯題本';
       if (bank === 'textbook') return scope === '1,2,3,4,5' ? '全五冊' : `第 ${scope} 冊`;
-      if (bank === 'confusable') return '辨析題庫';
+      if (bank === 'confusable') {
+        if (scope === 'en2zh') return '看英選中';
+        if (scope === 'cloze') return '句意填空';
+        return '辨析題庫';
+      }
       return '全範圍';
     }
   </script>
